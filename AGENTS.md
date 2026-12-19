@@ -20,13 +20,13 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 A GenAI assistant that turns a person's year (journal notes, CSV and ICS exports, logs) into insights backed by evidence, Q&A, challengeable conclusions, a year-ahead plan, and a shareable story that leaves out private items. The task list is in `PLAN.md`.
 
-**Stack:** Next.js (App Router, TypeScript, Tailwind), with route handlers as the backend; Gemini via `@google/genai` (`lib/gemini.ts`); Supabase (Auth + Postgres with RLS); Vercel; Vitest.
+**Stack:** Next.js (App Router, TypeScript, Tailwind), with route handlers as the backend; Gemini via `@google/genai` (`lib/gemini.ts`); Supabase Postgres via `postgres` (server only), custom auth: bcryptjs + jose JWT in an httpOnly cookie; Vercel; Vitest.
 
 **Layout:** `app/` (pages and `app/api/*/route.ts`), `components/` (UI), `lib/` (gemini, prompts, privacy, validation, store, state), `lib/__tests__/`, `supabase/migrations/`.
 
 **Commands:** `npm run dev` · `npm run lint` · `npx tsc --noEmit` · `npx vitest run`
 
-**Env (names only):** `GEMINI_API_KEY`, `GEMINI_MODEL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (server only, avoid unless needed)
+**Env (names only):** `GEMINI_API_KEY`, `GEMINI_MODEL`, `DATABASE_URL` (Supabase Postgres, pooler URL), `AUTH_SECRET` (32+ random bytes)
 
 **Judging:** High = code quality and problem alignment; Medium = security and efficiency; Low (tiebreakers) = testing and accessibility.
 

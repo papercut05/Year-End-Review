@@ -3,6 +3,8 @@
 Status: `[ ]` todo · `[x]` done. Run one task at a time with `/do-task N`.
 The warm-up scored 89.75 (Code 90, Security 95, Efficiency 70, Testing 80, Accessibility 90, Alignment 100).
 **Goal:** fix efficiency (localStorage-only storage, an unbounded chat prompt, one oversized state component), add auth and a database, keep everything else working.
+**Time box (3 h):** MUST = 1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 14. NICE (only if time is left) = 10, 11, 13.
+**Branching:** build on the `build` branch (Vercel gives it a preview URL). Merge to `main` only right before a submission: `main` is the live, submitted link.
 **Rule for every task:** the full flow (sample → analyze → ask → challenge → plan → story) must still work afterwards. `npm run lint; npx tsc --noEmit; npx vitest run` must pass.
 
 ---
@@ -31,27 +33,29 @@ Hash the sources (SHA-256 of names, content and privacy flags). If the hash matc
 
 ---
 
-## Phase B: Auth and database (Supabase)
+## Phase B: Accounts and database (our own users table, like the construction app)
 
-### 5. [ ] Supabase project, schema and RLS  _(needs: a Supabase project, URL and keys in .env.local)_
-Write `supabase/migrations/001_init.sql` with these tables: `reviews` (id, user_id, title, year, sources_hash, created_at), `sources` (review_id, name, kind, content, is_private), `insights` (review_id, payload jsonb, is_private, position), `messages` (review_id, role, content, created_at), `plans` (review_id, payload jsonb), `stories` (review_id, title, body, tone, share_slug unique null, created_at), `chat_summaries`. Enable RLS on every table: the owner can do everything, via `reviews.user_id = auth.uid()`. Add indexes on `review_id`. **Ask before running the migration.**
-- **Acceptance:** the SQL runs cleanly in the Supabase SQL editor; another user's rows can't be read (check with two accounts).
-- **Test:** run the migration, then try a cross-user select manually.
+Same approach as the construction app (bcrypt + JWT), ported to Next.js: Supabase is used **only as Postgres**, through `DATABASE_URL` and the `postgres` npm package, on the server only. No Supabase Auth and no anon key in the browser.
 
-### 6. [ ] Auth (`@supabase/ssr`)
-Add email + password and magic-link sign-in at `/login`, with sign-up, sign-out, and middleware that protects `/app` and `/api/*` (except `/s/*`). Add a server helper `requireUser()` used by every API route (return 401 if signed out). The landing page `/` explains the product and links to sign in. Add Google OAuth only if there's time.
-- **Acceptance:** signed-out calls to `/api/analyze` return 401; you can sign up, sign in and sign out in the browser.
-- **Test:** `npx vitest run` (route test with a mocked user), then a manual sign-in.
+### 5. [ ] Schema  _(needs DATABASE_URL in .env.local; ask before running the migration)_
+Write `db/migrations/001_init.sql` with these tables: `users` (id uuid pk, email citext unique, password_hash, name, created_at), `reviews` (id, user_id fk→users on delete cascade, title, year, sources_hash, created_at), `sources` (id, review_id fk, name, kind, content, is_private, created_at), `insights` (id, review_id fk, payload jsonb, is_private, position), `messages` (id, review_id fk, role, content, created_at), `chat_summaries` (review_id pk, summary, updated_at), `plans` (review_id pk, payload jsonb), `stories` (id, review_id fk, title, body, tone, share_slug unique null, created_at), `usage_events` (id, user_id, kind, created_at). Add indexes on every fk and on `usage_events(user_id, created_at)`. **Enable RLS on every table with no policies**, so the public anon key can read nothing; only the server's DB role can. Add `lib/db.ts` with a single pooled `postgres()` client (`prepare: false` for the Supabase pooler).
+- **Acceptance:** the migration runs in the Supabase SQL editor; `lib/db.ts` connects (`select 1` in a dev-only health check).
+- **Test:** `npx tsc --noEmit`, then run the migration.
+
+### 6. [ ] Auth: sign up, log in, log out, sessions
+Add `lib/auth/password.ts` (bcryptjs, cost 12) and `lib/auth/session.ts` (`jose` HS256 JWT holding `sub` = user id, 7-day expiry, signed with `AUTH_SECRET`), stored in an **httpOnly, Secure, SameSite=Lax** cookie `yir_session`. Add routes `POST /api/auth/signup`, `/api/auth/login` and `/api/auth/logout` (zod: email; password 8–72 chars). Login gives the same generic error for a wrong email or password and is limited to 5 failed attempts per email per 15 min (via `usage_events`). Add `requireUser()` for routes, and `middleware.ts` that protects `/app` and the AI routes (except `/api/auth/*` and `/s/*`) and checks `Origin` on POSTs (CSRF). Pages: `/login`, `/signup` (accessible forms) and a landing page at `/`. The app moves to `/app`.
+- **Acceptance:** sign up → land on `/app`; log out → `/app` redirects to `/login`; signed-out `POST /api/analyze` returns 401; a wrong password shows the generic error.
+- **Test:** `npx vitest run` (unit tests for password hashing, JWT sign/verify/expiry, and validation)
 
 ### 7. [ ] Move storage to the database
-Replace the localStorage implementation in `lib/store.ts` with server actions or route handlers that read and write Supabase, plus a "My reviews" list (create, open, delete). API routes load sources and insights **from the DB by `reviewId`** instead of receiving them from the client, which keeps request payloads small. Remove localStorage except for UI preferences. Uploads go through server-side size and type validation (keep the 200 KB/file limit and a 2 MB per-review total).
-- **Acceptance:** data survives a refresh and a new device; one user can't access another user's `reviewId` (404).
-- **Test:** `npx vitest run`, then check manually across two browsers.
+Reimplement `lib/store.ts` against the API: review CRUD routes (`/api/reviews`, `/api/reviews/[id]`, plus sources, insights and messages), every query scoped with `WHERE user_id = $user` (a foreign `reviewId` returns 404). Add a "My reviews" list in `/app` (create, open, delete). The AI routes take `{ reviewId, ... }` and **load sources and insights from the DB** instead of the client sending them, and save their results. Keep the upload limits (200 KB/file, 2 MB per review) enforced on the server. Keep localStorage only for UI preferences.
+- **Acceptance:** data survives a refresh and another browser; user B can't open user A's review (404).
+- **Test:** `npx vitest run`, then check manually with two accounts.
 
-### 8. [ ] Per-user rate limiting
-Limit Gemini routes to 20 calls per user per 10 minutes, counted in a `usage_events` table (or a DB function). Return 429 with a friendly message and show it in the UI.
-- **Acceptance:** the 21st call within the window returns 429.
-- **Test:** `npx vitest run` (unit test the limiter with a fake clock)
+### 8. [ ] Per-user rate limiting on AI routes
+20 Gemini calls per user per 10 minutes, counted in `usage_events`; return 429 with a friendly message and show it in the UI.
+- **Acceptance:** the 21st call in the window returns 429.
+- **Test:** `npx vitest run` (limiter unit test)
 
 ---
 
