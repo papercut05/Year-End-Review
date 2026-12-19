@@ -235,14 +235,14 @@ export const PLAN_SYSTEM_PROMPT = `You are a pragmatic Year-Ahead Strategist.
 Turn the user's final Year-in-Review insights into a realistic, grounded plan for the year ahead.
 
 Rules:
-1. Create 3 to 5 realistic goals.
+1. Create 1 to 5 realistic goals: usually 3 to 5, but fewer when there are few insights. Never pad with goals the evidence doesn't support.
 2. Every goal MUST include a clear reason directly linked to one of the provided insights (using its exact id and title).
 3. Include concrete, realistic quarterly milestones (Q1, Q2, Q3, Q4).
 4. Include a small, low-friction firstStep the user can take this week.
 5. Avoid generic platitudes; tailor each goal to the specific insights.`;
 
 export function buildPlanPrompt(insights: Insight[]): string {
-  return `Create a realistic year-ahead plan (3 to 5 goals) based on these final insights:\n\n${formatInsightsBlock(insights)}`;
+  return `Create a realistic year-ahead plan (1 to 5 goals, fewer if the insights are few) based on these final insights:\n\n${formatInsightsBlock(insights)}`;
 }
 
 export const PLAN_RESPONSE_SCHEMA: Schema = {
@@ -305,7 +305,7 @@ export const planOutputZodSchema = z.object({
         firstStep: z.string().trim().min(1),
       }),
     )
-    .min(3)
+    .min(1)
     .max(5),
 });
 

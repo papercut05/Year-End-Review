@@ -296,16 +296,19 @@ export async function saveSources(
         and review_id in (select id from reviews where user_id = ${userId})
     `;
 
-    for (const source of sources) {
+    // One round-trip for all rows instead of one insert per source.
+    if (sources.length > 0) {
+      const rows = sources.map((source) => ({
+        name: source.name,
+        kind: toDbSourceKind(source),
+        content: source.content,
+        is_private: source.isPrivate,
+      }));
       await q`
         insert into sources (review_id, name, kind, content, is_private)
-        values (
-          ${reviewId},
-          ${source.name},
-          ${toDbSourceKind(source)},
-          ${source.content},
-          ${source.isPrivate}
-        )
+        select ${reviewId}::uuid, x.name, x.kind, x.content, x.is_private
+        from jsonb_to_recordset(${JSON.stringify(rows)}::text::jsonb)
+          as x(name text, kind text, content text, is_private boolean)
       `;
     }
 
@@ -336,17 +339,18 @@ export async function saveInsights(
         and review_id in (select id from reviews where user_id = ${userId})
     `;
 
-    for (let position = 0; position < insights.length; position += 1) {
-      const insight = insights[position];
-      const isPrivate = Boolean(insight.isPrivate);
+    // One round-trip for all rows instead of one insert per insight.
+    if (insights.length > 0) {
+      const rows = insights.map((insight, position) => ({
+        payload: insight,
+        is_private: Boolean(insight.isPrivate),
+        position,
+      }));
       await q`
         insert into insights (review_id, payload, is_private, position)
-        values (
-          ${reviewId},
-          ${JSON.stringify(insight)}::jsonb,
-          ${isPrivate},
-          ${position}
-        )
+        select ${reviewId}::uuid, x.payload, x.is_private, x.position
+        from jsonb_to_recordset(${JSON.stringify(rows)}::text::jsonb)
+          as x(payload jsonb, is_private boolean, position int)
       `;
     }
 
@@ -392,7 +396,7 @@ export async function toggleInsightPrivacy(
   await db`
     update insights i
     set is_private = ${nextPrivate},
-        payload = ${JSON.stringify(nextPayload)}::jsonb
+        payload = ${JSON.stringify(nextPayload)}::text::jsonb
     from reviews r
     where i.id = ${String(row.id)}
       and i.review_id = r.id
@@ -410,7 +414,7 @@ export async function replaceInsight(
 ): Promise<boolean> {
   const rows = await db`
     update insights i
-    set payload = ${JSON.stringify(insight)}::jsonb,
+    set payload = ${JSON.stringify(insight)}::text::jsonb,
         is_private = ${Boolean(insight.isPrivate)}
     from reviews r
     where i.review_id = ${reviewId}
@@ -433,10 +437,18 @@ export async function appendMessages(
     const owned = await verifyReviewOwner(q, userId, reviewId);
     if (!owned) return false;
 
-    for (const msg of messages) {
+    if (messages.length > 0) {
+      const rows = messages.map((msg) => ({
+        role: msg.role,
+        content: encodeMessageContent(msg),
+      }));
+      // with ordinality keeps insertion order for created_at ties.
       await q`
-        insert into messages (review_id, role, content)
-        values (${reviewId}, ${msg.role}, ${encodeMessageContent(msg)})
+        insert into messages (review_id, role, content, created_at)
+        select ${reviewId}::uuid, x.role, x.content, now() + (x.ord * interval '1 microsecond')
+        from rows from (
+          jsonb_to_recordset(${JSON.stringify(rows)}::text::jsonb) as (role text, content text)
+        ) with ordinality as x(role, content, ord)
       `;
     }
 
@@ -482,7 +494,7 @@ export async function savePlan(
 
   await db`
     insert into plans (review_id, payload, updated_at)
-    values (${reviewId}, ${JSON.stringify(plan)}::jsonb, now())
+    values (${reviewId}, ${JSON.stringify(plan)}::text::jsonb, now())
     on conflict (review_id)
     do update set
       payload = excluded.payload,

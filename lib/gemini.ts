@@ -100,6 +100,7 @@ async function callModel<T>(
 
   const validated = options.zodSchema.safeParse(parsedJson);
   if (!validated.success) {
+    console.warn(`Gemini ${model} output failed validation:`, validated.error.issues[0]);
     throw new GeminiApiError(
       "Gemini response did not match the expected structure. Please try again.",
       502,
