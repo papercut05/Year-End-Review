@@ -1,3 +1,4 @@
+import { SIGNUP_MAX_PER_HOUR, allowPerIpPerHour, clientIp } from "@/lib/auth/guest";
 import { hashPassword } from "@/lib/auth/password";
 import { authErrorResponse, signedInResponse } from "@/lib/auth/respond";
 import { createUser } from "@/lib/auth/users";
@@ -12,6 +13,9 @@ export async function POST(request: Request) {
 
   const { email, password, name } = parsed.data;
   try {
+    if (!(await allowPerIpPerHour("signup", clientIp(request.headers), SIGNUP_MAX_PER_HOUR))) {
+      return authErrorResponse("Too many sign-ups from this network. Please try again later.", 429);
+    }
     const user = await createUser({
       email,
       passwordHash: await hashPassword(password),

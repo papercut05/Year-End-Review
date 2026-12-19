@@ -25,6 +25,7 @@ export function PlanSection({
       id="plan"
       aria-labelledby="plan-heading"
       className="rounded-lg border border-stone-200 bg-white p-6 shadow-[0_1px_2px_rgb(28_25_23/0.04)]"
+      aria-busy={isGenerating}
     >
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-stone-100 pb-5">
         <div>

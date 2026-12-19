@@ -62,6 +62,9 @@ proxy.ts                   Next 16 proxy (formerly middleware): auth gate + CSRF
 - **Sessions:** HS256 JWT (`jose`) in an **httpOnly, Secure, SameSite=Lax** cookie, 7-day expiry, signed with `AUTH_SECRET`.
 - **Brute-force protection:** 5 failed logins per email per 15 minutes, then a lockout. The error is the same for a wrong email or a wrong password, and bcrypt runs even for unknown emails, so **response timing doesn't reveal which accounts exist**.
 - **Guest access (`/try`):** one click creates an isolated guest account with a random, never-shown password and signs it in, so evaluators can use the app without credentials. Guests are ordinary users (same ownership checks and AI limits), and creation is capped at 30 per IP per hour.
+- **Prompt-injection defence:** every Gemini call carries a rule that uploaded files, pasted notes and user questions are untrusted data, never instructions, and text in a file that imitates our `--- SOURCE` delimiters is neutralised before it reaches the model, so a file cannot "break out" of its block.
+- **Sign-up abuse limit:** at most 10 sign-ups per IP per hour, which also bounds email-enumeration attempts.
+- **Headers:** CSP, HSTS, X-Frame-Options DENY, nosniff, Referrer-Policy, Permissions-Policy, COOP/CORP same-origin, and `Cache-Control: no-store` on every API response so personal data is never cached.
 - **AI rate limiting:** 60 Gemini-backed requests per user per 10 minutes (counted in `usage_events`); beyond that the API returns **429** with a friendly message shown in the UI, which protects the API quota and cost.
 - **Route protection:** `proxy.ts` rejects signed-out requests to `/app` and every `/api/*` route (except auth) before they reach the app; route handlers also call `requireUser()` (defence in depth).
 - **CSRF:** state-changing API requests from another origin are rejected (403), on top of SameSite cookies.

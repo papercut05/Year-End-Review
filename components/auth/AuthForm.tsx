@@ -99,6 +99,8 @@ export function AuthForm({ mode, next }: { mode: Mode; next?: string }) {
             required
             autoComplete="email"
             maxLength={254}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error ? "auth-error" : undefined}
             className="mt-1 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-stone-900 focus:border-accent-600 focus:outline-none focus:ring-2 focus:ring-accent-500"
           />
         </div>
@@ -114,7 +116,12 @@ export function AuthForm({ mode, next }: { mode: Mode; next?: string }) {
             minLength={mode === "signup" ? 8 : 1}
             maxLength={72}
             autoComplete={mode === "signup" ? "new-password" : "current-password"}
-            aria-describedby={mode === "signup" ? "password-hint" : undefined}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={
+              [mode === "signup" ? "password-hint" : "", error ? "auth-error" : ""]
+                .filter(Boolean)
+                .join(" ") || undefined
+            }
             className="mt-1 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-stone-900 focus:border-accent-600 focus:outline-none focus:ring-2 focus:ring-accent-500"
           />
           {mode === "signup" && (
@@ -126,7 +133,10 @@ export function AuthForm({ mode, next }: { mode: Mode; next?: string }) {
 
         <div aria-live="assertive" role="status">
           {error && (
-            <p className="rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-800">
+            <p
+              id="auth-error"
+              className="rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-800"
+            >
               {error}
             </p>
           )}

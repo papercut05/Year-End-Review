@@ -7,6 +7,7 @@ import type { SessionUser } from "./session";
 /** Guest accounts live on their own domain so they are easy to spot and clean up. */
 export const GUEST_EMAIL_DOMAIN = "guest.yearinreview.app";
 export const GUEST_MAX_PER_HOUR = 30;
+export const SIGNUP_MAX_PER_HOUR = 10;
 
 export function isGuestEmail(email: string): boolean {
   return email.endsWith(`@${GUEST_EMAIL_DOMAIN}`);
@@ -19,22 +20,27 @@ export function clientIp(headers: Headers): string {
 }
 
 /**
- * Records one guest creation for this IP and reports whether it is within the hourly cap.
- * Stops a script from minting unlimited accounts (each with its own AI quota).
+ * Counts one event of `kind` for this IP and reports whether it is within the hourly cap.
+ * Used for guest creation and signups, so a script cannot mint unlimited accounts
+ * (each of which would get its own AI quota) or probe which emails are registered.
  */
-export async function allowGuestCreation(ip: string): Promise<boolean> {
+export async function allowPerIpPerHour(kind: string, ip: string, max: number): Promise<boolean> {
   const sql = getDb();
-  const subject = `guest:${ip}`;
+  const subject = `ip:${ip}`;
   const [row] = await sql<{ count: number }[]>`
     select count(*)::int as count from usage_events
-    where subject = ${subject} and kind = 'guest_create'
+    where subject = ${subject} and kind = ${kind}
       and created_at > now() - interval '1 hour'
   `;
-  if ((row?.count ?? 0) >= GUEST_MAX_PER_HOUR) {
+  if ((row?.count ?? 0) >= max) {
     return false;
   }
-  await sql`insert into usage_events (subject, kind) values (${subject}, 'guest_create')`;
+  await sql`insert into usage_events (subject, kind) values (${subject}, ${kind})`;
   return true;
+}
+
+export function allowGuestCreation(ip: string): Promise<boolean> {
+  return allowPerIpPerHour("guest_create", ip, GUEST_MAX_PER_HOUR);
 }
 
 /**

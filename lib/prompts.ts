@@ -8,12 +8,20 @@ import { preprocessSourceForPrompt } from "./preprocess";
 import type { ChatMessage, Insight, SourceItem } from "./types";
 import { evidenceSchema, insightSchema } from "./validation";
 
+/**
+ * Neutralises text that imitates our source delimiters, so an uploaded file cannot
+ * "close" its own block and smuggle instructions outside it (prompt injection).
+ */
+export function escapeSourceText(text: string): string {
+  return text.replace(/-{3,}\s*(END\s+)?SOURCE/gi, "- - SOURCE");
+}
+
 function formatSourcesBlock(sources: SourceItem[]): string {
   return sources
-    .map(
-      (s, index) =>
-        `--- SOURCE ${index + 1}: "${s.name}" ---\n${preprocessSourceForPrompt(s)}\n--- END SOURCE "${s.name}" ---`,
-    )
+    .map((s, index) => {
+      const name = escapeSourceText(s.name).replace(/"/g, "'");
+      return `--- SOURCE ${index + 1}: "${name}" ---\n${escapeSourceText(preprocessSourceForPrompt(s))}\n--- END SOURCE "${name}" ---`;
+    })
     .join("\n\n");
 }
 
