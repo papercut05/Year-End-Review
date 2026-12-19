@@ -61,6 +61,7 @@ proxy.ts                   Next 16 proxy (formerly middleware): auth gate + CSRF
 - **Accounts:** our own `users` table. Passwords hashed with **bcrypt (cost 12)**; 8–72 characters (72 is bcrypt's real limit, so longer passwords are rejected rather than silently truncated).
 - **Sessions:** HS256 JWT (`jose`) in an **httpOnly, Secure, SameSite=Lax** cookie, 7-day expiry, signed with `AUTH_SECRET`.
 - **Brute-force protection:** 5 failed logins per email per 15 minutes, then a lockout. The error is the same for a wrong email or a wrong password, and bcrypt runs even for unknown emails, so **response timing doesn't reveal which accounts exist**.
+- **AI rate limiting:** 60 Gemini-backed requests per user per 10 minutes (counted in `usage_events`); beyond that the API returns **429** with a friendly message shown in the UI, which protects the API quota and cost.
 - **Route protection:** `proxy.ts` rejects signed-out requests to `/app` and every `/api/*` route (except auth) before they reach the app; route handlers also call `requireUser()` (defence in depth).
 - **CSRF:** state-changing API requests from another origin are rejected (403), on top of SameSite cookies.
 - **Data isolation:** every query is scoped by the signed-in `user_id`; another user's review id returns **404**. **RLS is enabled on every table with no policies**, and Supabase's Data API is disabled, so the database can't be reached with a public key at all. Only the server, through `DATABASE_URL`, can query it.

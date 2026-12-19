@@ -1,7 +1,7 @@
 import type { Sql } from "postgres";
 import { getDb } from "@/lib/db";
 
-export const AI_RATE_LIMIT_MAX = 20;
+export const AI_RATE_LIMIT_MAX = 60;
 export const AI_RATE_LIMIT_WINDOW_MINUTES = 10;
 export const AI_RATE_LIMIT_KIND = "ai_call";
 
@@ -14,8 +14,8 @@ export type RateLimitResult =
   | { ok: false; response: Response };
 
 /**
- * Enforces 20 Gemini calls per user per 10 minutes via `usage_events`.
- * The 21st call in the window returns 429 with a friendly message.
+ * Enforces 60 Gemini calls per user per 10 minutes via `usage_events`.
+ * The 61st call in the window returns 429 with a friendly message.
  */
 export async function checkAndRecordAiUsage(
   userId: string,

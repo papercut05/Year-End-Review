@@ -52,7 +52,7 @@ describe("checkAndRecordAiUsage", () => {
     if (!twentyFirst.ok) {
       expect(twentyFirst.response.status).toBe(429);
       const body = (await twentyFirst.response.json()) as { error: string };
-      expect(body.error).toContain("20 AI requests per 10 minutes");
+      expect(body.error).toContain(`${AI_RATE_LIMIT_MAX} AI requests per 10 minutes`);
     }
     expect(inserts).toHaveLength(1);
   });
