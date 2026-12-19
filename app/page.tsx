@@ -31,11 +31,18 @@ async function LandingActions() {
         </Link>
       ) : (
         <>
-          <Link
-            href="/signup"
+          {/* Plain <a>, not <Link>: /try creates a guest session and must not be prefetched. */}
+          <a
+            href="/try"
             className="rounded-lg bg-stone-900 px-5 py-3 font-semibold text-white hover:bg-stone-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2"
           >
-            Get started free
+            Try it now, no sign-up
+          </a>
+          <Link
+            href="/signup"
+            className="rounded-lg border border-stone-300 bg-white px-5 py-3 font-semibold text-stone-900 hover:bg-stone-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2"
+          >
+            Create an account
           </Link>
           <Link
             href="/login"

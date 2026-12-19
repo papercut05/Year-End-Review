@@ -1,3 +1,4 @@
+import { isGuestEmail } from "@/lib/auth/guest";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
@@ -17,7 +18,13 @@ async function AuthenticatedApp() {
       <div className="border-b border-stone-200 bg-white">
         <div className="mx-auto flex max-w-6xl items-center justify-end gap-4 px-4 py-2 text-sm">
           <span className="text-stone-700">
-            Signed in as <span className="font-semibold text-stone-900">{user.email}</span>
+            {isGuestEmail(user.email) ? (
+              <span className="font-semibold text-stone-900">Guest session</span>
+            ) : (
+              <>
+                Signed in as <span className="font-semibold text-stone-900">{user.email}</span>
+              </>
+            )}
           </span>
           <form action="/api/auth/logout" method="post">
             <button

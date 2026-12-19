@@ -147,6 +147,12 @@ export function AuthForm({ mode, next }: { mode: Mode; next?: string }) {
           {copy.switchLabel}
         </Link>
       </p>
+      <p className="mt-2 text-sm text-stone-700">
+        Just exploring?{" "}
+        <a href="/try" className="font-semibold text-accent-800 underline">
+          Continue without an account
+        </a>
+      </p>
     </main>
   );
 }
