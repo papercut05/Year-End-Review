@@ -37,20 +37,31 @@ Hash the sources (SHA-256 of names, content and privacy flags). If the hash matc
 
 Same approach as the construction app (bcrypt + JWT), ported to Next.js: Supabase is used **only as Postgres**, through `DATABASE_URL` and the `postgres` npm package, on the server only. No Supabase Auth and no anon key in the browser.
 
-### 5. [ ] Schema  _(needs DATABASE_URL in .env.local; ask before running the migration)_
+### 5. [x] Schema  _(needs DATABASE_URL in .env.local; ask before running the migration)_
 Write `db/migrations/001_init.sql` with these tables: `users` (id uuid pk, email citext unique, password_hash, name, created_at), `reviews` (id, user_id fk→users on delete cascade, title, year, sources_hash, created_at), `sources` (id, review_id fk, name, kind, content, is_private, created_at), `insights` (id, review_id fk, payload jsonb, is_private, position), `messages` (id, review_id fk, role, content, created_at), `chat_summaries` (review_id pk, summary, updated_at), `plans` (review_id pk, payload jsonb), `stories` (id, review_id fk, title, body, tone, share_slug unique null, created_at), `usage_events` (id, user_id, kind, created_at). Add indexes on every fk and on `usage_events(user_id, created_at)`. **Enable RLS on every table with no policies**, so the public anon key can read nothing; only the server's DB role can. Add `lib/db.ts` with a single pooled `postgres()` client (`prepare: false` for the Supabase pooler).
 - **Acceptance:** the migration runs in the Supabase SQL editor; `lib/db.ts` connects (`select 1` in a dev-only health check).
 - **Test:** `npx tsc --noEmit`, then run the migration.
 
-### 6. [ ] Auth: sign up, log in, log out, sessions
+### 6. [x] Auth: sign up, log in, log out, sessions
 Add `lib/auth/password.ts` (bcryptjs, cost 12) and `lib/auth/session.ts` (`jose` HS256 JWT holding `sub` = user id, 7-day expiry, signed with `AUTH_SECRET`), stored in an **httpOnly, Secure, SameSite=Lax** cookie `yir_session`. Add routes `POST /api/auth/signup`, `/api/auth/login` and `/api/auth/logout` (zod: email; password 8–72 chars). Login gives the same generic error for a wrong email or password and is limited to 5 failed attempts per email per 15 min (via `usage_events`). Add `requireUser()` for routes, and `middleware.ts` that protects `/app` and the AI routes (except `/api/auth/*` and `/s/*`) and checks `Origin` on POSTs (CSRF). Pages: `/login`, `/signup` (accessible forms) and a landing page at `/`. The app moves to `/app`.
 - **Acceptance:** sign up → land on `/app`; log out → `/app` redirects to `/login`; signed-out `POST /api/analyze` returns 401; a wrong password shows the generic error.
 - **Test:** `npx vitest run` (unit tests for password hashing, JWT sign/verify/expiry, and validation)
 
 ### 7. [ ] Move storage to the database
-Reimplement `lib/store.ts` against the API: review CRUD routes (`/api/reviews`, `/api/reviews/[id]`, plus sources, insights and messages), every query scoped with `WHERE user_id = $user` (a foreign `reviewId` returns 404). Add a "My reviews" list in `/app` (create, open, delete). The AI routes take `{ reviewId, ... }` and **load sources and insights from the DB** instead of the client sending them, and save their results. Keep the upload limits (200 KB/file, 2 MB per review) enforced on the server. Keep localStorage only for UI preferences.
-- **Acceptance:** data survives a refresh and another browser; user B can't open user A's review (404).
-- **Test:** `npx vitest run`, then check manually with two accounts.
+**Already done (reuse, don't rewrite):** `lib/db.ts` (`getDb()` → postgres.js `sql`), `lib/auth/current-user.ts` (`requireUser()` returns `{ok, user}` or a 401 response), schema in `db/migrations/001_init.sql` (already applied; do NOT run migrations), `proxy.ts` (already blocks signed-out requests).
+
+Build:
+1. `lib/repo/reviews.ts`: server-only data functions, **every query scoped by `user_id`** (join through `reviews` for child tables): `listReviews(userId)`, `createReview(userId, {title, year})`, `getReviewState(userId, reviewId)` → `ReviewPersistedState | null`, `saveSources`, `saveInsights(…, sourcesHash)`, `appendMessages`, `saveChatSummary(…, summary, summarizedCount)`, `savePlan`, `saveStory`, `deleteReview`. Map rows ↔ the existing `lib/types.ts` shapes. Write multi-row changes in `sql.begin()` transactions. Add a migration file `db/migrations/002_chat_summary_count.sql` adding `summarized_count int not null default 0` to `chat_summaries` (I'll run it).
+2. Routes: `GET/POST /api/reviews`, `GET/DELETE /api/reviews/[id]`, `PUT /api/reviews/[id]/sources`, `PATCH /api/reviews/[id]/insights/[insightId]` (privacy toggle). Each calls `requireUser()` first and returns 404 for a review the user doesn't own. Validate bodies with zod.
+3. AI routes (`analyze`, `chat`, `challenge`, `plan`, `story`): accept `{ reviewId, ... }`, call `requireUser()`, **load sources and insights from the DB** (no longer from the request body), and save their result (insights + hash, messages + summary, plan, story) before responding.
+4. `lib/store.ts`: same async interface, now implemented with `fetch` to the routes above. Keep `QuotaExceeded` handling out (no longer needed); keep localStorage only for "last opened reviewId".
+5. UI: `/app` shows "My reviews" (list, "New review" with title and year, open, delete with confirm). Opening one loads its state into `useReviewState`. Keep the sample-data button.
+6. Server-side limits: 200 KB per source, 2 MB total per review, 20 sources max.
+- **Acceptance:** data survives refresh and another browser; user B gets 404 for user A's review id; signed-out calls get 401; full flow works.
+- **Test:** `npx tsc --noEmit; npx vitest run` (add repo-scoping unit tests with a mocked `sql`, or route tests with `getDb` mocked), then check manually with two accounts.
+
+### 7b. [ ] Demo account (Claude is doing this; don't start it)
+A "Try the demo" button on `/login` that signs in a seeded demo user whose review already has the sample data and insights.
 
 ### 8. [ ] Per-user rate limiting on AI routes
 20 Gemini calls per user per 10 minutes, counted in `usage_events`; return 429 with a friendly message and show it in the UI.
