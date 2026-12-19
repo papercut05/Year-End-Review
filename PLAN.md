@@ -86,6 +86,30 @@ Stream `/api/chat` with `generateContentStream` so the answer appears token by t
 
 ---
 
+## Final batch (Antigravity, do in order: 15 → 16 → 17)
+
+Rules for this batch: **pure improvements, no behavior changes** in 15–16. After EACH task run `npx tsc --noEmit; npx vitest run; npm run lint` and fix everything before starting the next one. Mark each task `[x]` here. **Do not commit or push**; Claude reviews and commits. If 17 is not finished and green by **13:40**, stop and leave it unfinished.
+
+### 15. [ ] Split `lib/state/useReviewState.ts` (657 lines) into small modules
+- `lib/state/reviewReducer.ts`: `ReviewAction`, `reviewReducer` (move it as-is; update the import in `lib/__tests__/reducer.test.ts`).
+- `lib/api-client.ts`: `postJson` / `fetchJson` with the AbortController timeout and error parsing. This is the only place that calls `fetch` for `/api/*` from the client.
+- Feature hooks, each under 150 lines, taking `{ state, dispatch, activeReviewId }`: `lib/state/useReviewsList.ts` (open, create, delete, ensureActiveReview), `lib/state/useSources.ts` (add, rename, remove, toggle private, sample data, debounced save), `lib/state/useAnalysis.ts` (analyze with hash cache, toggle insight privacy, challenge), `lib/state/useConversation.ts` (sendQuestion with summary tracking), `lib/state/useOutputs.ts` (generatePlan, generateStory).
+- `useReviewState.ts` composes them and returns **exactly the same object shape**, so no component changes.
+- Add `lib/__tests__/api-client.test.ts` (mock `fetch`): JSON error message surfaced, non-JSON error falls back to a generic message, timeout aborts.
+- **Acceptance:** no file in `lib/state/` over 200 lines; all existing tests pass; the flow is unchanged in the browser.
+
+### 16. [ ] Split `components/UploadSection.tsx` (411 lines)
+Extract `components/upload/FileDropzone.tsx`, `components/upload/PasteSourceForm.tsx`, `components/upload/SourceList.tsx` (+ `SourceRow`). `UploadSection.tsx` only composes them (<120 lines). Keep every label, `aria-*` attribute and id exactly as they are.
+- **Acceptance:** same UI and behavior; lint, tsc and tests are green.
+
+### 17. [ ] Public share link for the story (only if 15–16 are done before ~13:15)
+- Repo (`lib/repo/reviews.ts`): `publishStory(userId, reviewId)` sets `stories.share_slug` on the review's **latest** story to a random 22-character base64url string (`crypto.randomBytes(16)`), returning the slug; `unpublishStory(userId, reviewId)` sets it to null; `getPublishedStory(slug)` returns only `{title, subtitle, body, createdAt}` (never review or user data). The first two are scoped by `user_id` like the rest of the file.
+- Routes: `POST /api/reviews/[id]/share` → `{ url }`; `DELETE /api/reviews/[id]/share`. Both use `requireUser()` and return 404 if not owned.
+- Page `app/s/[slug]/page.tsx`: public, server-rendered, read-only story with semantic markup; `notFound()` for an unknown or unpublished slug; `export const metadata`-style title from the story. `proxy.ts` already leaves `/s/*` public. Validate the slug format (`^[A-Za-z0-9_-]{22}$`) before querying.
+- StorySection: "Create share link" / "Copy link" / "Stop sharing" buttons with `aria-live` status. The story is already privacy-filtered at generation time; add one line of UI text saying so.
+- Tests: route tests (401, 404 for not owned, 200 returns url) with mocked repo; slug validation test.
+- **Acceptance:** the link opens in a private window while signed out; after "Stop sharing" it shows 404.
+
 ## Phase D: Polish and submission
 
 ### 12. [ ] Tests and quality pass
