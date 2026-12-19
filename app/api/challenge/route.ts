@@ -8,7 +8,11 @@ import {
   challengeOutputZodSchema,
 } from "@/lib/prompts";
 import { getReviewState, replaceInsight } from "@/lib/repo/reviews";
+import { checkAndRecordAiUsage } from "@/lib/rate-limit";
 import { challengeRequestSchema } from "@/lib/validation";
+
+// Gemini calls on large inputs can take over a minute (Vercel default is shorter).
+export const maxDuration = 300;
 
 export async function POST(request: Request) {
   const auth = await requireUser();
@@ -32,6 +36,9 @@ export async function POST(request: Request) {
     if (!targetInsight) {
       return Response.json({ error: "Insight not found." }, { status: 404 });
     }
+
+    const rateLimit = await checkAndRecordAiUsage(auth.user.id);
+    if (!rateLimit.ok) return rateLimit.response;
 
     const result = await generateStructuredJson({
       systemInstruction: CHALLENGE_SYSTEM_PROMPT,

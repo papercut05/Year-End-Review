@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
 import { YearInReviewApp } from "@/components/YearInReviewApp";
 import { getCurrentUser } from "@/lib/auth/current-user";
 
 export const metadata: Metadata = { title: "Your year · Year-in-Review Analyst" };
 
-export default async function AppPage() {
+async function AuthenticatedApp() {
   const user = await getCurrentUser();
   if (!user) {
     redirect("/login?next=/app");
@@ -30,5 +31,19 @@ export default async function AppPage() {
       </div>
       <YearInReviewApp />
     </>
+  );
+}
+
+export default function AppPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="mx-auto max-w-5xl p-8 text-sm text-stone-600">
+          Loading your workspace...
+        </div>
+      }
+    >
+      <AuthenticatedApp />
+    </Suspense>
   );
 }

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { getCurrentUser } from "@/lib/auth/current-user";
 
 const FEATURES = [
@@ -16,9 +17,39 @@ const FEATURES = [
   },
 ];
 
-export default async function LandingPage() {
+async function LandingActions() {
   const user = await getCurrentUser();
 
+  return (
+    <div className="mt-8 flex flex-wrap gap-3">
+      {user ? (
+        <Link
+          href="/app"
+          className="rounded-lg bg-stone-900 px-5 py-3 font-semibold text-white hover:bg-stone-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
+        >
+          Open your year
+        </Link>
+      ) : (
+        <>
+          <Link
+            href="/signup"
+            className="rounded-lg bg-stone-900 px-5 py-3 font-semibold text-white hover:bg-stone-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
+          >
+            Get started free
+          </Link>
+          <Link
+            href="/login"
+            className="rounded-lg border border-stone-300 bg-white px-5 py-3 font-semibold text-stone-900 hover:bg-stone-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
+          >
+            Log in
+          </Link>
+        </>
+      )}
+    </div>
+  );
+}
+
+export default function LandingPage() {
   return (
     <main className="mx-auto max-w-5xl px-6 py-16">
       <p className="text-sm font-semibold uppercase tracking-wide text-amber-800">
@@ -32,31 +63,13 @@ export default async function LandingPage() {
         actually happened, shows its evidence, and says so plainly when the evidence is thin.
       </p>
 
-      <div className="mt-8 flex flex-wrap gap-3">
-        {user ? (
-          <Link
-            href="/app"
-            className="rounded-lg bg-stone-900 px-5 py-3 font-semibold text-white hover:bg-stone-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
-          >
-            Open your year
-          </Link>
-        ) : (
-          <>
-            <Link
-              href="/signup"
-              className="rounded-lg bg-stone-900 px-5 py-3 font-semibold text-white hover:bg-stone-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
-            >
-              Get started free
-            </Link>
-            <Link
-              href="/login"
-              className="rounded-lg border border-stone-300 bg-white px-5 py-3 font-semibold text-stone-900 hover:bg-stone-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
-            >
-              Log in
-            </Link>
-          </>
-        )}
-      </div>
+      <Suspense
+        fallback={
+          <div className="mt-8 h-12 w-56 animate-pulse rounded-lg bg-stone-200" />
+        }
+      >
+        <LandingActions />
+      </Suspense>
 
       <section aria-labelledby="features-heading" className="mt-16">
         <h2 id="features-heading" className="sr-only">

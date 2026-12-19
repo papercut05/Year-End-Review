@@ -8,7 +8,11 @@ import {
   planOutputZodSchema,
 } from "@/lib/prompts";
 import { getReviewState, savePlan } from "@/lib/repo/reviews";
+import { checkAndRecordAiUsage } from "@/lib/rate-limit";
 import { planRequestSchema } from "@/lib/validation";
+
+// Gemini calls on large inputs can take over a minute (Vercel default is shorter).
+export const maxDuration = 300;
 
 export async function POST(request: Request) {
   const auth = await requireUser();
@@ -32,6 +36,9 @@ export async function POST(request: Request) {
         { status: 400 },
       );
     }
+
+    const rateLimit = await checkAndRecordAiUsage(auth.user.id);
+    if (!rateLimit.ok) return rateLimit.response;
 
     const result = await generateStructuredJson({
       systemInstruction: PLAN_SYSTEM_PROMPT,

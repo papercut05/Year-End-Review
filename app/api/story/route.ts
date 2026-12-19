@@ -9,7 +9,11 @@ import {
   storyOutputZodSchema,
 } from "@/lib/prompts";
 import { getReviewState, saveStory } from "@/lib/repo/reviews";
+import { checkAndRecordAiUsage } from "@/lib/rate-limit";
 import { storyRequestSchema } from "@/lib/validation";
+
+// Gemini calls on large inputs can take over a minute (Vercel default is shorter).
+export const maxDuration = 300;
 
 export async function POST(request: Request) {
   const auth = await requireUser();
@@ -45,6 +49,9 @@ export async function POST(request: Request) {
         { status: 400 },
       );
     }
+
+    const rateLimit = await checkAndRecordAiUsage(auth.user.id);
+    if (!rateLimit.ok) return rateLimit.response;
 
     const tone = parsed.data.tone ?? "reflective";
     const result = await generateStructuredJson({

@@ -63,7 +63,7 @@ Build:
 ### 7b. [ ] Evaluator test account (after task 7; Claude does it)
 Create a normal account (e.g. `judge@…`) via `/signup` and share its credentials in the submission form, as the organizers require. It gets **no pre-generated outputs**: only the "Load sample data" input, clearly labeled as sample input. Every insight, answer, plan and story must come from a live Gemini call during evaluation (rule: no mock or fake outputs).
 
-### 8. [ ] Per-user rate limiting on AI routes
+### 8. [x] Per-user rate limiting on AI routes
 20 Gemini calls per user per 10 minutes, counted in `usage_events`; return 429 with a friendly message and show it in the UI.
 - **Acceptance:** the 21st call in the window returns 429.
 - **Test:** `npx vitest run` (limiter unit test)
