@@ -17,8 +17,9 @@ interface UploadSectionProps {
   onRenameSource: (id: string, name: string) => void;
   onRemoveSource: (id: string) => void;
   onLoadSampleData: () => void;
-  onAnalyze: () => void;
+  onAnalyze: (force?: boolean) => void;
   isAnalyzing: boolean;
+  analyzeProgress: string | null;
   hasInsights: boolean;
 }
 
@@ -31,6 +32,7 @@ export function UploadSection({
   onLoadSampleData,
   onAnalyze,
   isAnalyzing,
+  analyzeProgress,
   hasInsights,
 }: UploadSectionProps) {
   const [pasteName, setPasteName] = useState("");
@@ -371,21 +373,38 @@ export function UploadSection({
       </div>
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-stone-100 pt-5">
-        <p className="text-xs text-stone-600">
-          Gemini will ground every insight in direct quotes from these sources.
-        </p>
-        <button
-          type="button"
-          disabled={sources.length === 0 || isAnalyzing}
-          onClick={onAnalyze}
-          className="rounded-xl bg-amber-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-amber-800 disabled:cursor-not-allowed disabled:bg-stone-300 disabled:text-stone-500"
-        >
-          {isAnalyzing
-            ? "Analyzing your year..."
-            : hasInsights
-              ? "Re-analyze sources"
-              : "Analyze my year"}
-        </button>
+        <div aria-live="polite" className="text-xs text-stone-600">
+          {isAnalyzing && analyzeProgress ? (
+            <span className="font-medium text-amber-900">
+              {analyzeProgress}
+            </span>
+          ) : (
+            <span>
+              Gemini will ground every insight in direct quotes from these
+              sources.
+            </span>
+          )}
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {hasInsights && (
+            <button
+              type="button"
+              disabled={sources.length === 0 || isAnalyzing}
+              onClick={() => onAnalyze(true)}
+              className="rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-sm font-semibold text-stone-800 transition hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              Re-analyze
+            </button>
+          )}
+          <button
+            type="button"
+            disabled={sources.length === 0 || isAnalyzing}
+            onClick={() => onAnalyze(false)}
+            className="rounded-xl bg-amber-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-amber-800 disabled:cursor-not-allowed disabled:bg-stone-300 disabled:text-stone-500"
+          >
+            {isAnalyzing ? "Analyzing your year..." : "Analyze my year"}
+          </button>
+        </div>
       </div>
     </section>
   );

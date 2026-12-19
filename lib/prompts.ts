@@ -1,5 +1,10 @@
 import { Type, type Schema } from "@google/genai";
 import { z } from "zod";
+import {
+  buildChatContext,
+  DEFAULT_CHAT_BUDGET_CHARS,
+} from "./context-budget";
+import { preprocessSourceForPrompt } from "./preprocess";
 import type { ChatMessage, Insight, SourceItem } from "./types";
 import { evidenceSchema, insightSchema } from "./validation";
 
@@ -7,7 +12,7 @@ function formatSourcesBlock(sources: SourceItem[]): string {
   return sources
     .map(
       (s, index) =>
-        `--- SOURCE ${index + 1}: "${s.name}" ---\n${s.content}\n--- END SOURCE "${s.name}" ---`,
+        `--- SOURCE ${index + 1}: "${s.name}" ---\n${preprocessSourceForPrompt(s)}\n--- END SOURCE "${s.name}" ---`,
     )
     .join("\n\n");
 }
@@ -120,17 +125,51 @@ export function buildChatPrompt(
   insights: Insight[],
   history: ChatMessage[],
   question: string,
+  earlierSummary?: string,
 ): string {
-  const historyText =
-    history.length === 0
+  const budgeted = buildChatContext(
+    history,
+    DEFAULT_CHAT_BUDGET_CHARS,
+    earlierSummary,
+  );
+
+  const recentLines =
+    budgeted.messages.length === 0
       ? "None"
-      : history
-          .slice(-10)
+      : budgeted.messages
           .map((m) => `${m.role.toUpperCase()}: ${m.content}`)
           .join("\n");
 
+  const historyText = budgeted.summaryText
+    ? `${budgeted.summaryText}\n\n${recentLines}`
+    : recentLines;
+
   return `SOURCES:\n${formatSourcesBlock(sources)}\n\nCURRENT INSIGHTS:\n${formatInsightsBlock(insights)}\n\nRECENT CONVERSATION:\n${historyText}\n\nUSER QUESTION:\n${question}`;
 }
+
+export const CHAT_SUMMARY_SYSTEM_PROMPT = `Summarize the earlier conversation turns into a concise, factual recap of at most 120 words. Capture only the key questions asked, conclusions reached, and evidence cited. Never invent facts.`;
+
+export function buildChatSummaryPrompt(
+  previousSummary: string,
+  droppedMessages: ChatMessage[],
+): string {
+  const turns = droppedMessages
+    .map((m) => `${m.role.toUpperCase()}: ${m.content}`)
+    .join("\n");
+  return `PREVIOUS SUMMARY:\n${previousSummary || "None"}\n\nNEWLY DROPPED TURNS:\n${turns}\n\nWrite an updated summary in 120 words or fewer.`;
+}
+
+export const CHAT_SUMMARY_RESPONSE_SCHEMA: Schema = {
+  type: Type.OBJECT,
+  properties: {
+    summary: { type: Type.STRING },
+  },
+  required: ["summary"],
+};
+
+export const chatSummaryOutputZodSchema = z.object({
+  summary: z.string().trim().min(1).max(1_200),
+});
 
 export const CHAT_RESPONSE_SCHEMA: Schema = {
   type: Type.OBJECT,

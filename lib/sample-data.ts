@@ -39,20 +39,36 @@ Best focus month since February. Finished the migration cleanly, went for four-m
 Wrapped the year feeling grounded instead of depleted. Learned that my energy crashes two months after overcommitting, not immediately—so I need guardrails before I feel tired.`;
 
 const SAMPLE_EXPENSES_CSV = `date,category,merchant,amount_usd,notes
+2026-01-05,Groceries,Trader Joes,94.20,First week meal prep
 2026-01-12,Fitness,Neighborhood Gym,65.00,Monthly membership
+2026-01-19,Books,City Lights,28.00,Writing craft notebook
 2026-01-24,Groceries,Trader Joes,118.40,Weekly meal prep
+2026-02-07,Groceries,Whole Foods,86.10,Sunday batch cooking
+2026-02-12,Fitness,Neighborhood Gym,65.00,Monthly membership
 2026-02-14,Books,Bookshop.org,42.00,System design & essays
+2026-03-08,Groceries,Trader Joes,91.00,Home cooked dinners
+2026-03-12,Fitness,Neighborhood Gym,65.00,Monthly membership
 2026-03-19,Coffee,Blue Bottle,38.50,Saturday advisory prep
+2026-04-10,Takeout,Sweetgreen,44.00,Busy sprint lunch
+2026-04-12,Fitness,Neighborhood Gym,65.00,Monthly membership
 2026-04-22,Takeout,DoorDash,146.00,Late sprint dinners
+2026-05-09,Groceries,Trader Joes,79.50,Weeknight stir-fries
 2026-05-18,Celebration,Osteria Mozza,132.00,Platform lead promotion dinner
+2026-06-12,Fitness,Neighborhood Gym,65.00,Monthly membership
 2026-06-25,Coffee,Local Espresso,74.00,Between back-to-back meetings
+2026-07-14,Takeout,DoorDash,118.00,Skipped cooking during advisory sprint
 2026-07-29,Takeout,Uber Eats,215.00,Zero time to cook
+2026-08-05,Coffee,Blue Bottle,84.00,Double espresso mornings
 2026-08-14,Takeout,DoorDash,312.50,Migration week survival food
 2026-08-21,Travel Refund,Coastal Rail,-180.00,Canceled August PTO trip
 2026-09-11,Coffee,Blue Bottle,96.00,3pm survival lattes
+2026-09-20,Takeout,Uber Eats,164.00,Talk prep late nights
 2026-10-08,Health,Mindful Therapy,160.00,Restarted biweekly sessions
+2026-10-22,Health,Mindful Therapy,160.00,Biweekly session #2
+2026-11-10,Groceries,Trader Joes,108.00,Back to cooking real meals
 2026-11-16,Fitness,Running Store,135.00,New running shoes
-2026-12-09,Gifts,Local Ceramics,145.00,Holiday gifts for team & family`;
+2026-12-09,Gifts,Local Ceramics,145.00,Holiday gifts for team & family
+2026-12-18,Groceries,Whole Foods,98.00,Year-end dinner with friends`;
 
 const SAMPLE_CALENDAR_ICS = `BEGIN:VCALENDAR
 VERSION:2.0

@@ -6,7 +6,7 @@ export const MAX_SOURCES = 20;
 export const MAX_TOTAL_CHARS = 250_000; // 250k chars across all sources
 export const MAX_QUESTION_CHARS = 1_500;
 export const MAX_OBJECTION_CHARS = 1_500;
-export const MAX_CHAT_HISTORY = 20;
+export const MAX_CHAT_HISTORY = 60;
 export const ALLOWED_FILE_EXTENSIONS = [".txt", ".md", ".csv", ".ics"] as const;
 
 export function isAllowedFileExtension(fileName: string): boolean {
@@ -108,6 +108,7 @@ export const chatRequestSchema = z.object({
   sources: sourcesArraySchema,
   insights: insightsArraySchema,
   history: z.array(chatMessageSchema).max(MAX_CHAT_HISTORY).default([]),
+  summary: z.string().trim().max(2_000).optional(),
   question: z
     .string()
     .trim()
