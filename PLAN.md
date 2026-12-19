@@ -60,8 +60,8 @@ Build:
 - **Acceptance:** data survives refresh and another browser; user B gets 404 for user A's review id; signed-out calls get 401; full flow works.
 - **Test:** `npx tsc --noEmit; npx vitest run` (add repo-scoping unit tests with a mocked `sql`, or route tests with `getDb` mocked), then check manually with two accounts.
 
-### 7b. [ ] Demo account (Claude is doing this; don't start it)
-A "Try the demo" button on `/login` that signs in a seeded demo user whose review already has the sample data and insights.
+### 7b. [ ] Evaluator test account (after task 7; Claude does it)
+Create a normal account (e.g. `judge@…`) via `/signup` and share its credentials in the submission form, as the organizers require. It gets **no pre-generated outputs**: only the "Load sample data" input, clearly labeled as sample input. Every insight, answer, plan and story must come from a live Gemini call during evaluation (rule: no mock or fake outputs).
 
 ### 8. [ ] Per-user rate limiting on AI routes
 20 Gemini calls per user per 10 minutes, counted in `usage_events`; return 429 with a friendly message and show it in the UI.
