@@ -24,16 +24,13 @@ export function PlanSection({
     <section
       id="plan"
       aria-labelledby="plan-heading"
-      className="rounded-2xl border border-stone-200 bg-white p-6 shadow-xs"
+      className="rounded-lg border border-stone-200 bg-white p-6 shadow-[0_1px_2px_rgb(28_25_23/0.04)]"
     >
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-stone-100 pb-5">
         <div>
-          <span className="text-xs font-semibold tracking-wider text-amber-800 uppercase">
-            Step 4 · Year-Ahead Plan
-          </span>
           <h2
             id="plan-heading"
-            className="mt-1 text-xl font-semibold text-stone-900"
+            className="mt-1 text-xl font-medium text-stone-900"
           >
             Turn insights into realistic goals
           </h2>
@@ -47,7 +44,7 @@ export function PlanSection({
           type="button"
           disabled={!hasInsights || isGenerating}
           onClick={onGeneratePlan}
-          className="rounded-xl bg-amber-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-amber-800 disabled:cursor-not-allowed disabled:bg-stone-300 disabled:text-stone-500"
+          className="rounded-md bg-accent-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-accent-800 disabled:cursor-not-allowed disabled:bg-stone-300 disabled:text-stone-500"
         >
           {isGenerating
             ? "Building plan..."
@@ -72,19 +69,19 @@ export function PlanSection({
           {[1, 2, 3].map((item) => (
             <div
               key={item}
-              className="h-36 animate-pulse rounded-2xl border border-stone-200 bg-stone-100"
+              className="h-36 animate-pulse rounded-lg border border-stone-200 bg-stone-100"
             />
           ))}
         </div>
       ) : !plan ? (
-        <p className="mt-6 rounded-xl border border-stone-200 bg-stone-50 p-5 text-sm text-stone-600">
+        <p className="mt-6 rounded-md border border-stone-200 bg-stone-50 p-5 text-sm text-stone-600">
           {hasInsights
             ? "Click Build year-ahead plan once you have reviewed and challenged your insights."
             : "Generate insights in Step 2 first to unlock your Year-Ahead Plan."}
         </p>
       ) : (
         <div className="mt-6 space-y-5">
-          <p className="rounded-xl border border-amber-200 bg-amber-50/70 p-4 text-sm leading-relaxed text-stone-800">
+          <p className="rounded-md border border-accent-200 bg-accent-50/70 p-4 text-sm leading-relaxed text-stone-800">
             {plan.summary}
           </p>
 
@@ -92,10 +89,10 @@ export function PlanSection({
             {plan.goals.map((goal, index) => (
               <article
                 key={goal.id}
-                className="rounded-2xl border border-stone-200 bg-stone-50/50 p-5"
+                className="rounded-lg border border-stone-200 bg-stone-50/50 p-5"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-semibold tracking-wide text-amber-800 uppercase">
+                  <span className="text-sm font-medium text-stone-700">
                     Goal {index + 1}
                   </span>
                   <span className="rounded-full border border-stone-300 bg-white px-2.5 py-0.5 text-xs font-medium text-stone-700">
@@ -121,7 +118,7 @@ export function PlanSection({
                   ).map(([quarter, milestone]) => (
                     <div
                       key={quarter}
-                      className="rounded-xl border border-stone-200 bg-white p-3"
+                      className="rounded-md border border-stone-200 bg-white p-3"
                     >
                       <dt className="text-xs font-semibold text-stone-600">
                         {quarter}
@@ -133,7 +130,7 @@ export function PlanSection({
                   ))}
                 </dl>
 
-                <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs text-emerald-950">
+                <div className="mt-4 rounded-md border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs text-emerald-950">
                   <span className="font-semibold">Small first step: </span>
                   {goal.firstStep}
                 </div>

@@ -43,15 +43,12 @@ export function ChatSection({
     <section
       id="ask"
       aria-labelledby="ask-heading"
-      className="rounded-2xl border border-stone-200 bg-white p-6 shadow-xs"
+      className="rounded-lg border border-stone-200 bg-white p-6 shadow-[0_1px_2px_rgb(28_25_23/0.04)]"
     >
       <div className="border-b border-stone-100 pb-5">
-        <span className="text-xs font-semibold tracking-wider text-amber-800 uppercase">
-          Step 3 · Ask About Your Year
-        </span>
         <h2
           id="ask-heading"
-          className="mt-1 text-xl font-semibold text-stone-900"
+          className="mt-1 text-xl font-medium text-stone-900"
         >
           Interrogate your records directly
         </h2>
@@ -85,7 +82,7 @@ export function ChatSection({
 
       <div
         aria-live="polite"
-        className="mt-5 max-h-96 space-y-3 overflow-y-auto rounded-xl border border-stone-200 bg-stone-50/70 p-4"
+        className="mt-5 max-h-96 space-y-3 overflow-y-auto rounded-md border border-stone-200 bg-stone-50/70 p-4"
       >
         {messages.length === 0 ? (
           <p className="text-sm text-stone-600">
@@ -97,7 +94,7 @@ export function ChatSection({
           messages.map((msg) => (
             <div
               key={msg.id}
-              className={`rounded-xl p-3.5 text-sm ${
+              className={`rounded-md p-3.5 text-sm ${
                 msg.role === "user"
                   ? "ml-auto max-w-2xl bg-stone-900 text-white"
                   : "mr-auto max-w-3xl border border-stone-200 bg-white text-stone-900"
@@ -130,7 +127,7 @@ export function ChatSection({
         )}
 
         {isSending && (
-          <div className="mr-auto max-w-xs rounded-xl border border-stone-200 bg-white px-4 py-3 text-xs text-stone-600">
+          <div className="mr-auto max-w-xs rounded-md border border-stone-200 bg-white px-4 py-3 text-xs text-stone-600">
             Checking sources and insights...
           </div>
         )}
@@ -152,12 +149,12 @@ export function ChatSection({
               ? "Ask anything about your year..."
               : "Upload or load sample data first..."
           }
-          className="flex-1 rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 disabled:bg-stone-100"
+          className="flex-1 rounded-md border border-stone-300 bg-white px-4 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 disabled:bg-stone-100"
         />
         <button
           type="submit"
           disabled={!hasSources || isSending || !question.trim()}
-          className="rounded-xl bg-stone-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-stone-800 disabled:cursor-not-allowed disabled:bg-stone-300 disabled:text-stone-500"
+          className="rounded-md bg-stone-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-stone-800 disabled:cursor-not-allowed disabled:bg-stone-300 disabled:text-stone-500"
         >
           {isSending ? "Asking..." : "Ask"}
         </button>

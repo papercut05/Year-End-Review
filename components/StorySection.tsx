@@ -84,16 +84,13 @@ export function StorySection({
     <section
       id="story"
       aria-labelledby="story-heading"
-      className="rounded-2xl border border-stone-200 bg-white p-6 shadow-xs"
+      className="rounded-lg border border-stone-200 bg-white p-6 shadow-[0_1px_2px_rgb(28_25_23/0.04)]"
     >
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-stone-100 pb-5">
         <div>
-          <span className="text-xs font-semibold tracking-wider text-amber-800 uppercase">
-            Step 5 · Shareable Story
-          </span>
           <h2
             id="story-heading"
-            className="mt-1 text-xl font-semibold text-stone-900"
+            className="mt-1 text-xl font-medium text-stone-900"
           >
             Write a year-in-review story you can share
           </h2>
@@ -111,7 +108,7 @@ export function StorySection({
             id="story-tone-select"
             value={tone}
             onChange={(e) => setTone(e.target.value as StoryTone)}
-            className="rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm text-stone-800"
+            className="rounded-md border border-stone-300 bg-white px-3 py-2 text-sm text-stone-800"
           >
             <option value="reflective">Reflective</option>
             <option value="candid">Candid</option>
@@ -122,7 +119,7 @@ export function StorySection({
             type="button"
             disabled={!hasPublicData || isGenerating}
             onClick={() => onGenerateStory(tone)}
-            className="rounded-xl bg-stone-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-stone-800 disabled:cursor-not-allowed disabled:bg-stone-300 disabled:text-stone-500"
+            className="rounded-md bg-stone-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-stone-800 disabled:cursor-not-allowed disabled:bg-stone-300 disabled:text-stone-500"
           >
             {isGenerating
               ? "Writing story..."
@@ -133,7 +130,7 @@ export function StorySection({
         </div>
       </div>
 
-      <div className="mt-4 rounded-xl border border-stone-200 bg-stone-50 px-4 py-3 text-xs text-stone-700">
+      <div className="mt-4 rounded-md border border-stone-200 bg-stone-50 px-4 py-3 text-xs text-stone-700">
         <strong>Privacy filter active:</strong> {privateSourcesCount} private{" "}
         {privateSourcesCount === 1 ? "source" : "sources"} and{" "}
         {privateInsightsCount} private{" "}
@@ -150,18 +147,18 @@ export function StorySection({
       {isGenerating ? (
         <div
           aria-live="polite"
-          className="mt-6 h-56 animate-pulse rounded-2xl border border-stone-200 bg-stone-100"
+          className="mt-6 h-56 animate-pulse rounded-lg border border-stone-200 bg-stone-100"
         >
           <span className="sr-only">Writing your shareable story...</span>
         </div>
       ) : !story ? (
-        <p className="mt-6 rounded-xl border border-stone-200 bg-stone-50 p-5 text-sm text-stone-600">
+        <p className="mt-6 rounded-md border border-stone-200 bg-stone-50 p-5 text-sm text-stone-600">
           {hasPublicData
             ? "Click Write shareable story to draft a clean, shareable recap."
             : "Add at least one public source or insight to generate a shareable story."}
         </p>
       ) : (
-        <article className="mt-6 rounded-2xl border border-stone-200 bg-stone-50/70 p-6">
+        <article className="mt-6 rounded-lg border border-stone-200 bg-stone-50/70 p-6">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <h3 className="text-2xl font-bold text-stone-900">
@@ -175,7 +172,7 @@ export function StorySection({
             <button
               type="button"
               onClick={handleCopy}
-              className="rounded-xl border border-stone-300 bg-white px-4 py-2 text-xs font-semibold text-stone-900 transition hover:bg-stone-100"
+              className="rounded-md border border-stone-300 bg-white px-4 py-2 text-xs font-semibold text-stone-900 transition hover:bg-stone-100"
             >
               {copied ? "Copied!" : "Copy"}
             </button>
@@ -186,7 +183,7 @@ export function StorySection({
           </div>
 
           <div className="mt-6 border-t border-stone-200 pt-4">
-            <h4 className="text-xs font-semibold tracking-wide text-stone-600 uppercase">
+            <h4 className="text-sm font-medium text-stone-700">
               Key Highlights
             </h4>
             <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-stone-800">
@@ -218,7 +215,7 @@ export function StorySection({
                     type="button"
                     disabled={isSharing}
                     onClick={() => void handleCreateShareLink()}
-                    className="rounded-xl bg-amber-700 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-amber-800 disabled:bg-stone-300"
+                    className="rounded-md bg-accent-700 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-accent-800 disabled:bg-stone-300"
                   >
                     {isSharing ? "Publishing..." : "Create share link"}
                   </button>
@@ -235,7 +232,7 @@ export function StorySection({
                     <button
                       type="button"
                       onClick={() => void handleCopyShareLink()}
-                      className="rounded-xl border border-stone-300 bg-white px-3 py-1.5 text-xs font-semibold text-stone-900 hover:bg-stone-100"
+                      className="rounded-md border border-stone-300 bg-white px-3 py-1.5 text-xs font-semibold text-stone-900 hover:bg-stone-100"
                     >
                       {copiedLink ? "Link copied!" : "Copy link"}
                     </button>
@@ -243,7 +240,7 @@ export function StorySection({
                       type="button"
                       disabled={isSharing}
                       onClick={() => void handleStopSharing()}
-                      className="rounded-xl border border-rose-300 bg-white px-3 py-1.5 text-xs font-semibold text-rose-800 hover:bg-rose-50 disabled:opacity-50"
+                      className="rounded-md border border-rose-300 bg-white px-3 py-1.5 text-xs font-semibold text-rose-800 hover:bg-rose-50 disabled:opacity-50"
                     >
                       {isSharing ? "Stopping..." : "Stop sharing"}
                     </button>

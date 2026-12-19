@@ -34,7 +34,7 @@ export function SourceList({
       </div>
 
       {sources.length === 0 ? (
-        <p className="mt-3 rounded-xl border border-stone-200 bg-stone-50 p-4 text-sm text-stone-600">
+        <p className="mt-3 rounded-md border border-stone-200 bg-stone-50 p-4 text-sm text-stone-600">
           No sources yet. Upload a file, paste text, or click{" "}
           <strong>Load sample data</strong> to try the full workflow.
         </p>

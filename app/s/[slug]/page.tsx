@@ -53,12 +53,12 @@ async function SharedStoryContent({
   });
 
   return (
-    <article className="rounded-2xl border border-stone-200 bg-white p-8 shadow-xs">
+    <article className="rounded-lg border border-stone-200 bg-white p-8 shadow-[0_1px_2px_rgb(28_25_23/0.04)]">
       <header className="border-b border-stone-100 pb-6">
-        <p className="text-xs font-semibold tracking-wider text-amber-800 uppercase">
+        <p className="text-sm text-stone-500">
           Year-in-Review Story · Published {publishedDate}
         </p>
-        <h1 className="mt-2 text-3xl font-bold tracking-tight text-stone-900">
+        <h1 className="mt-2 text-3xl font-medium tracking-tight text-stone-900">
           {story.title}
         </h1>
         {story.subtitle && (
@@ -79,7 +79,7 @@ async function SharedStoryContent({
         >
           <h2
             id="shared-highlights-heading"
-            className="text-xs font-semibold tracking-wider text-stone-600 uppercase"
+            className="text-sm font-medium text-stone-700"
           >
             Key Highlights
           </h2>
@@ -107,7 +107,7 @@ export default function SharedStoryPage({
     >
       <Suspense
         fallback={
-          <div className="h-64 animate-pulse rounded-2xl border border-stone-200 bg-stone-100">
+          <div className="h-64 animate-pulse rounded-lg border border-stone-200 bg-stone-100">
             <span className="sr-only">Loading shared story...</span>
           </div>
         }
@@ -117,7 +117,7 @@ export default function SharedStoryPage({
 
       <footer className="mt-8 text-center text-xs text-stone-600">
         Created with{" "}
-        <Link href="/" className="font-semibold text-amber-900 hover:underline">
+        <Link href="/" className="font-semibold text-accent-900 hover:underline">
           Year-in-Review Analyst
         </Link>
         . Private sources and private insights were excluded before this story

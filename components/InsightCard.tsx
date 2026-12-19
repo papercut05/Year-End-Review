@@ -24,7 +24,7 @@ const TYPE_STYLES: Record<
   },
   turning_point: {
     label: "Turning Point",
-    badgeClass: "bg-amber-100 text-amber-950 border-amber-200",
+    badgeClass: "bg-accent-100 text-accent-950 border-accent-200",
   },
   blind_spot: {
     label: "Blind Spot",
@@ -42,7 +42,7 @@ const CONFIDENCE_STYLES: Record<
   },
   medium: {
     label: "Medium confidence",
-    badgeClass: "bg-amber-50 text-amber-900 border-amber-200",
+    badgeClass: "bg-accent-50 text-accent-900 border-accent-200",
   },
   low: {
     label: "Low confidence",
@@ -96,7 +96,7 @@ export function InsightCard({
   }
 
   return (
-    <article className="flex flex-col justify-between rounded-2xl border border-stone-200 bg-white p-5 shadow-xs">
+    <article className="flex flex-col justify-between rounded-lg border border-stone-200 bg-white p-5 shadow-[0_1px_2px_rgb(28_25_23/0.04)]">
       <div>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
@@ -148,14 +148,14 @@ export function InsightCard({
         </p>
 
         <div className="mt-4 space-y-2">
-          <p className="text-xs font-semibold tracking-wide text-stone-600 uppercase">
+          <p className="text-sm font-medium text-stone-700">
             Evidence
           </p>
           <ul className="space-y-2">
             {insight.evidence.map((ev, index) => (
               <li
                 key={`${insight.id}-ev-${index}`}
-                className="rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-2.5 text-xs text-stone-700"
+                className="rounded-md border border-stone-200 bg-stone-50 px-3.5 py-2.5 text-xs text-stone-700"
               >
                 <blockquote className="italic text-stone-800">
                   &ldquo;{ev.quote}&rdquo;
@@ -170,10 +170,10 @@ export function InsightCard({
 
         {challengeResult && (
           <div
-            className={`mt-4 rounded-xl border p-3 text-xs leading-relaxed ${
+            className={`mt-4 rounded-md border p-3 text-xs leading-relaxed ${
               challengeResult.resolution === "revised"
                 ? "border-emerald-200 bg-emerald-50 text-emerald-950"
-                : "border-amber-200 bg-amber-50 text-amber-950"
+                : "border-accent-200 bg-accent-50 text-accent-950"
             }`}
           >
             <p className="font-semibold">
@@ -194,7 +194,7 @@ export function InsightCard({
               setError(null);
               setIsChallenging(true);
             }}
-            className="rounded-xl border border-stone-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-stone-800 transition hover:bg-stone-100"
+            className="rounded-md border border-stone-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-stone-800 transition hover:bg-stone-100"
           >
             Challenge this
           </button>

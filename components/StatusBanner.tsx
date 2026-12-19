@@ -10,7 +10,7 @@ export function ErrorBanner({ message, onRetry, onDismiss }: ErrorBannerProps) {
   return (
     <div
       role="alert"
-      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-300 bg-rose-50 px-4 py-3 text-sm text-rose-900"
+      className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-rose-300 bg-rose-50 px-4 py-3 text-sm text-rose-900"
     >
       <p className="min-w-0 flex-1 leading-relaxed">{message}</p>
       <div className="flex shrink-0 items-center gap-2">
@@ -48,14 +48,14 @@ export function NoticeBanner({
   return (
     <div
       role="status"
-      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950"
+      className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-accent-300 bg-accent-50 px-4 py-3 text-sm text-accent-950"
     >
       <p>{message}</p>
       {onDismiss && (
         <button
           type="button"
           onClick={onDismiss}
-          className="rounded-md px-2 py-1 text-xs font-medium text-amber-900 hover:bg-amber-100"
+          className="rounded-md px-2 py-1 text-xs font-medium text-accent-900 hover:bg-accent-100"
         >
           Dismiss
         </button>

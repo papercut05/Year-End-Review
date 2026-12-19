@@ -22,7 +22,7 @@ async function AuthenticatedApp() {
           <form action="/api/auth/logout" method="post">
             <button
               type="submit"
-              className="rounded-md border border-stone-300 px-3 py-1 font-medium text-stone-800 hover:bg-stone-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+              className="rounded-md border border-stone-300 px-3 py-1 font-medium text-stone-800 hover:bg-stone-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
             >
               Log out
             </button>

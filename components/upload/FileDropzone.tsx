@@ -68,7 +68,7 @@ export function FileDropzone({
   }
 
   return (
-    <div className="flex flex-col justify-between rounded-xl border border-dashed border-stone-300 bg-stone-50/70 p-5">
+    <div className="flex flex-col justify-between rounded-md border border-dashed border-stone-300 bg-stone-50/70 p-5">
       <div>
         <h3 className="text-sm font-semibold text-stone-900">Upload files</h3>
         <p className="mt-1 text-xs text-stone-600">
@@ -80,7 +80,7 @@ export function FileDropzone({
       <div className="mt-4">
         <label
           htmlFor="source-file-input"
-          className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-stone-900 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-stone-800"
+          className="inline-flex cursor-pointer items-center gap-2 rounded-md bg-stone-900 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-stone-800"
         >
           Choose files
         </label>

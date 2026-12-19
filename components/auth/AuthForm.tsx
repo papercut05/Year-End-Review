@@ -67,10 +67,10 @@ export function AuthForm({ mode, next }: { mode: Mode; next?: string }) {
 
   return (
     <main id="main-content" tabIndex={-1} className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-6 py-12 outline-none">
-      <Link href="/" className="mb-8 text-sm font-semibold text-amber-800 hover:underline">
+      <Link href="/" className="mb-8 text-sm font-semibold text-accent-800 hover:underline">
         ← Year-in-Review Analyst
       </Link>
-      <h1 className="text-3xl font-bold tracking-tight text-stone-900">{copy.title}</h1>
+      <h1 className="text-3xl font-medium tracking-tight text-stone-900">{copy.title}</h1>
 
       <form onSubmit={handleSubmit} className="mt-8 space-y-5" noValidate={false}>
         {mode === "signup" && (
@@ -84,7 +84,7 @@ export function AuthForm({ mode, next }: { mode: Mode; next?: string }) {
               type="text"
               autoComplete="name"
               maxLength={80}
-              className="mt-1 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-stone-900 focus:border-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-500"
+              className="mt-1 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-stone-900 focus:border-accent-600 focus:outline-none focus:ring-2 focus:ring-accent-500"
             />
           </div>
         )}
@@ -99,7 +99,7 @@ export function AuthForm({ mode, next }: { mode: Mode; next?: string }) {
             required
             autoComplete="email"
             maxLength={254}
-            className="mt-1 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-stone-900 focus:border-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-500"
+            className="mt-1 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-stone-900 focus:border-accent-600 focus:outline-none focus:ring-2 focus:ring-accent-500"
           />
         </div>
         <div>
@@ -115,7 +115,7 @@ export function AuthForm({ mode, next }: { mode: Mode; next?: string }) {
             maxLength={72}
             autoComplete={mode === "signup" ? "new-password" : "current-password"}
             aria-describedby={mode === "signup" ? "password-hint" : undefined}
-            className="mt-1 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-stone-900 focus:border-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-500"
+            className="mt-1 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-stone-900 focus:border-accent-600 focus:outline-none focus:ring-2 focus:ring-accent-500"
           />
           {mode === "signup" && (
             <p id="password-hint" className="mt-1 text-xs text-stone-600">
@@ -135,7 +135,7 @@ export function AuthForm({ mode, next }: { mode: Mode; next?: string }) {
         <button
           type="submit"
           disabled={submitting}
-          className="w-full rounded-lg bg-stone-900 px-4 py-2.5 font-semibold text-white hover:bg-stone-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 disabled:opacity-60"
+          className="w-full rounded-lg bg-stone-900 px-4 py-2.5 font-semibold text-white hover:bg-stone-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2 disabled:opacity-60"
         >
           {submitting ? copy.busy : copy.submit}
         </button>
@@ -143,7 +143,7 @@ export function AuthForm({ mode, next }: { mode: Mode; next?: string }) {
 
       <p className="mt-6 text-sm text-stone-700">
         {copy.switchText}{" "}
-        <Link href={copy.switchHref} className="font-semibold text-amber-800 underline">
+        <Link href={copy.switchHref} className="font-semibold text-accent-800 underline">
           {copy.switchLabel}
         </Link>
       </p>

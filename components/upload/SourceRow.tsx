@@ -20,7 +20,7 @@ export function SourceRow({
   onRemove,
 }: SourceRowProps) {
   return (
-    <li className="rounded-xl border border-stone-200 bg-stone-50/60 p-3.5">
+    <li className="rounded-md border border-stone-200 bg-stone-50/60 p-3.5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0 flex-1">
           <label htmlFor={`source-name-${source.id}`} className="sr-only">

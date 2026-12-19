@@ -40,16 +40,13 @@ export function InsightsSection({
     <section
       id="insights"
       aria-labelledby="insights-heading"
-      className="rounded-2xl border border-stone-200 bg-white p-6 shadow-xs"
+      className="rounded-lg border border-stone-200 bg-white p-6 shadow-[0_1px_2px_rgb(28_25_23/0.04)]"
     >
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-stone-100 pb-5">
         <div>
-          <span className="text-xs font-semibold tracking-wider text-amber-800 uppercase">
-            Step 2 · Insights &amp; Challenge
-          </span>
           <h2
             id="insights-heading"
-            className="mt-1 text-xl font-semibold text-stone-900"
+            className="mt-1 text-xl font-medium text-stone-900"
           >
             Evidence-backed patterns from your year
           </h2>
@@ -93,17 +90,17 @@ export function InsightsSection({
           {[1, 2, 3, 4].map((skeleton) => (
             <div
               key={skeleton}
-              className="h-52 animate-pulse rounded-2xl border border-stone-200 bg-stone-100"
+              className="h-52 animate-pulse rounded-lg border border-stone-200 bg-stone-100"
             />
           ))}
         </div>
       ) : insights.length === 0 ? (
-        <p className="mt-6 rounded-xl border border-stone-200 bg-stone-50 p-5 text-sm text-stone-600">
+        <p className="mt-6 rounded-md border border-stone-200 bg-stone-50 p-5 text-sm text-stone-600">
           Run <strong>Analyze my year</strong> in Step 1 to generate structured
           insights with quotes and confidence levels.
         </p>
       ) : filtered.length === 0 ? (
-        <p className="mt-6 rounded-xl border border-stone-200 bg-stone-50 p-5 text-sm text-stone-600">
+        <p className="mt-6 rounded-md border border-stone-200 bg-stone-50 p-5 text-sm text-stone-600">
           No insights match the selected filter.
         </p>
       ) : (

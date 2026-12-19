@@ -32,12 +32,9 @@ export function YearInReviewApp() {
       <header className="sticky top-0 z-20 border-b border-stone-200 bg-stone-50/95 backdrop-blur">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
           <div>
-            <h1 className="text-lg font-bold tracking-tight text-stone-900">
+            <h1 className="text-lg font-medium tracking-tight text-stone-900">
               Year-in-Review Analyst
             </h1>
-            <p className="text-xs text-stone-600">
-              Evidence-first reflection · Account-synced workspace
-            </p>
           </div>
 
           <nav aria-label="Workflow steps" className="flex flex-wrap items-center gap-1.5">

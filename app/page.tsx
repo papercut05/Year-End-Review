@@ -25,7 +25,7 @@ async function LandingActions() {
       {user ? (
         <Link
           href="/app"
-          className="rounded-lg bg-stone-900 px-5 py-3 font-semibold text-white hover:bg-stone-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
+          className="rounded-lg bg-stone-900 px-5 py-3 font-semibold text-white hover:bg-stone-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2"
         >
           Open your year
         </Link>
@@ -33,13 +33,13 @@ async function LandingActions() {
         <>
           <Link
             href="/signup"
-            className="rounded-lg bg-stone-900 px-5 py-3 font-semibold text-white hover:bg-stone-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
+            className="rounded-lg bg-stone-900 px-5 py-3 font-semibold text-white hover:bg-stone-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2"
           >
             Get started free
           </Link>
           <Link
             href="/login"
-            className="rounded-lg border border-stone-300 bg-white px-5 py-3 font-semibold text-stone-900 hover:bg-stone-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
+            className="rounded-lg border border-stone-300 bg-white px-5 py-3 font-semibold text-stone-900 hover:bg-stone-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2"
           >
             Log in
           </Link>
@@ -52,10 +52,8 @@ async function LandingActions() {
 export default function LandingPage() {
   return (
     <main id="main-content" tabIndex={-1} className="mx-auto max-w-5xl px-6 py-16 outline-none">
-      <p className="text-sm font-semibold uppercase tracking-wide text-amber-800">
-        Year-in-Review Analyst
-      </p>
-      <h1 className="mt-3 max-w-3xl text-4xl font-bold tracking-tight text-stone-900 sm:text-5xl">
+      <p className="font-display text-lg text-stone-900">Year-in-Review Analyst</p>
+      <h1 className="mt-20 max-w-3xl text-4xl font-medium tracking-tight text-stone-900 sm:text-5xl">
         Turn a year of notes, calendars and spending into an honest reflection.
       </h1>
       <p className="mt-5 max-w-2xl text-lg text-stone-700">
@@ -77,7 +75,7 @@ export default function LandingPage() {
         </h2>
         <ul className="grid gap-6 sm:grid-cols-3">
           {FEATURES.map((feature) => (
-            <li key={feature.title} className="rounded-xl border border-stone-200 bg-white p-6">
+            <li key={feature.title} className="rounded-md border border-stone-200 bg-white p-6">
               <h3 className="font-semibold text-stone-900">{feature.title}</h3>
               <p className="mt-2 text-sm text-stone-700">{feature.body}</p>
             </li>

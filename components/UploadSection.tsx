@@ -36,11 +36,10 @@ export function UploadSection({
   const [localError, setLocalError] = useState<string | null>(null);
 
   return (
-    <section id="upload" aria-labelledby="upload-heading" className="rounded-2xl border border-stone-200 bg-white p-6 shadow-xs">
+    <section id="upload" aria-labelledby="upload-heading" className="rounded-lg border border-stone-200 bg-white p-6 shadow-[0_1px_2px_rgb(28_25_23/0.04)]">
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-stone-100 pb-5">
         <div>
-          <span className="text-xs font-semibold tracking-wider text-amber-800 uppercase">Step 1 · Upload Sources</span>
-          <h2 id="upload-heading" className="mt-1 text-xl font-semibold text-stone-900">
+          <h2 id="upload-heading" className="mt-1 text-xl font-medium text-stone-900">
             Bring in your year&apos;s raw records
           </h2>
           <p className="mt-1 text-sm text-stone-600">
@@ -53,7 +52,7 @@ export function UploadSection({
         <button
           type="button"
           onClick={() => { setLocalError(null); onLoadSampleData(); }}
-          className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-2 text-sm font-medium text-amber-950 transition hover:bg-amber-100"
+          className="rounded-md border border-accent-300 bg-accent-50 px-4 py-2 text-sm font-medium text-accent-950 transition hover:bg-accent-100"
         >
           Load sample data
         </button>
@@ -80,7 +79,7 @@ export function UploadSection({
       <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-stone-100 pt-5">
         <div aria-live="polite" className="text-xs text-stone-600">
           {isAnalyzing && analyzeProgress ? (
-            <span className="font-medium text-amber-900">{analyzeProgress}</span>
+            <span className="font-medium text-accent-900">{analyzeProgress}</span>
           ) : (
             <span>Gemini will ground every insight in direct quotes from these sources.</span>
           )}
@@ -91,7 +90,7 @@ export function UploadSection({
               type="button"
               disabled={sources.length === 0 || isAnalyzing}
               onClick={() => onAnalyze(true)}
-              className="rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-sm font-semibold text-stone-800 transition hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-md border border-stone-300 bg-white px-4 py-2.5 text-sm font-semibold text-stone-800 transition hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-50"
             >
               Re-analyze
             </button>
@@ -100,7 +99,7 @@ export function UploadSection({
             type="button"
             disabled={sources.length === 0 || isAnalyzing}
             onClick={() => onAnalyze(false)}
-            className="rounded-xl bg-amber-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-amber-800 disabled:cursor-not-allowed disabled:bg-stone-300 disabled:text-stone-500"
+            className="rounded-md bg-accent-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-accent-800 disabled:cursor-not-allowed disabled:bg-stone-300 disabled:text-stone-500"
           >
             {isAnalyzing ? "Analyzing your year..." : "Analyze my year"}
           </button>
