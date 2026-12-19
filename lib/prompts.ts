@@ -16,6 +16,11 @@ export function escapeSourceText(text: string): string {
   return text.replace(/-{3,}\s*(END\s+)?SOURCE/gi, "- - SOURCE");
 }
 
+/**
+ * Deterministic for a given review, and always placed first in the user prompt, so the
+ * system instruction + sources form a stable prefix that Gemini's implicit caching can reuse
+ * across chat turns. Keep anything that changes per request (insights, history, question) after it.
+ */
 function formatSourcesBlock(sources: SourceItem[]): string {
   return sources
     .map((s, index) => {

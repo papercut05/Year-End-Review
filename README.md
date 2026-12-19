@@ -94,7 +94,8 @@ The warm-up round flagged efficiency, so we changed the following:
 | Slow or overloaded model | If the primary model (`gemini-3.8-flash`) doesn't answer within 30 s, the request is **retried automatically on a faster fallback** (`gemini-3.5-flash-lite`), still schema-validated. One SDK client is reused across requests. Gemini runs with a **low thinking level** (latency dropped from 90 s+ to about 20 s for a full analysis); requests have a 90 s client timeout with clear errors and a Retry button. |
 | One oversized component | All state moved into a **reducer with typed actions** (`lib/state/useReviewState.ts`); persistence sits behind one module (`lib/store.ts`); `YearInReviewApp.tsx` only lays out the page. |
 | Browser storage limits and data loss | Reviews are stored in **Postgres**, per user, so they survive refreshes and work across devices. |
-| Database round-trips | One pooled connection client (`postgres.js`, `prepare: false` for the Supabase transaction pooler), indexes on every foreign key, and the database in the same region as Vercel's functions (US East). |
+| Database round-trips | One pooled connection client (`postgres.js`, `prepare: false` for the Supabase transaction pooler), indexes on every foreign key, and the database in the same region as Vercel's functions (US East). Rate limits (AI calls, sign-ups, guests) are **one atomic SQL statement** each (count + conditional insert in a single round trip, no race), and inserts of insights and messages are **bulk** (`jsonb_to_recordset`), not per-row loops. |
+| Re-sending sources on every chat turn | Prompts put the **stable part first** (system instruction, then the sources block, which is deterministic for a review) and the changing part last (insights, recent turns, the question). That lets Gemini's implicit prefix caching reuse the sources across turns instead of paying for them each time. |
 
 ## Accessibility
 

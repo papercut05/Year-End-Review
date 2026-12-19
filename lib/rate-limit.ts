@@ -22,12 +22,20 @@ export async function checkAndRecordAiUsage(
   db: Sql = getDb(),
 ): Promise<RateLimitResult> {
   const subject = userSubject(userId);
-  const rows = await db<{ count: number }[]>`
-    select count(*)::int as count
-    from usage_events
-    where subject = ${subject}
-      and kind = ${AI_RATE_LIMIT_KIND}
-      and created_at > now() - make_interval(mins => ${AI_RATE_LIMIT_WINDOW_MINUTES})
+  // One round trip: count the window and record this call only if it is under the cap.
+  const rows = await db<{ count: number; inserted: number }[]>`
+    with recent as (
+      select count(*)::int as count
+      from usage_events
+      where subject = ${subject}
+        and kind = ${AI_RATE_LIMIT_KIND}
+        and created_at > now() - make_interval(mins => ${AI_RATE_LIMIT_WINDOW_MINUTES})
+    ), ins as (
+      insert into usage_events (subject, kind)
+      select ${subject}, ${AI_RATE_LIMIT_KIND} from recent where recent.count < ${AI_RATE_LIMIT_MAX}
+      returning 1
+    )
+    select (select count from recent) as count, (select count(*)::int from ins) as inserted
   `;
 
   const count = Number(rows[0]?.count ?? 0);
@@ -45,11 +53,6 @@ export async function checkAndRecordAiUsage(
       ),
     };
   }
-
-  await db`
-    insert into usage_events (subject, kind)
-    values (${subject}, ${AI_RATE_LIMIT_KIND})
-  `;
 
   return {
     ok: true,

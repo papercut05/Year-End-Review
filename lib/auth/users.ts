@@ -29,3 +29,11 @@ export async function createUser(input: {
   `;
   return user ?? null;
 }
+
+export async function userExists(id: string): Promise<boolean> {
+  const sql = getDb();
+  const [row] = await sql<{ exists: boolean }[]>`
+    select exists(select 1 from users where id = ${id}::uuid) as exists
+  `;
+  return row?.exists ?? false;
+}

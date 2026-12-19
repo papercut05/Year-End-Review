@@ -27,16 +27,20 @@ export function clientIp(headers: Headers): string {
 export async function allowPerIpPerHour(kind: string, ip: string, max: number): Promise<boolean> {
   const sql = getDb();
   const subject = `ip:${ip}`;
-  const [row] = await sql<{ count: number }[]>`
-    select count(*)::int as count from usage_events
-    where subject = ${subject} and kind = ${kind}
-      and created_at > now() - interval '1 hour'
+  // One atomic round trip: insert only while the hourly count is under the cap.
+  const [row] = await sql<{ inserted: number }[]>`
+    with recent as (
+      select count(*)::int as count from usage_events
+      where subject = ${subject} and kind = ${kind}
+        and created_at > now() - interval '1 hour'
+    ), ins as (
+      insert into usage_events (subject, kind)
+      select ${subject}, ${kind} from recent where recent.count < ${max}
+      returning 1
+    )
+    select count(*)::int as inserted from ins
   `;
-  if ((row?.count ?? 0) >= max) {
-    return false;
-  }
-  await sql`insert into usage_events (subject, kind) values (${subject}, ${kind})`;
-  return true;
+  return (row?.inserted ?? 0) > 0;
 }
 
 export function allowGuestCreation(ip: string): Promise<boolean> {

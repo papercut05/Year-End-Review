@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { allowGuestCreation, clientIp, createGuestUser } from "@/lib/auth/guest";
+import { userExists } from "@/lib/auth/users";
 import { SESSION_COOKIE, createSessionToken, sessionCookieOptions } from "@/lib/auth/session";
 
 /**
@@ -11,7 +12,9 @@ import { SESSION_COOKIE, createSessionToken, sessionCookieOptions } from "@/lib/
 export async function GET(request: NextRequest) {
   const appUrl = new URL("/app", request.url);
 
-  if (await getCurrentUser()) {
+  // Reuse a live session, but not one whose account no longer exists (stateless JWT).
+  const current = await getCurrentUser();
+  if (current && (await userExists(current.id))) {
     return NextResponse.redirect(appUrl, 303);
   }
 
