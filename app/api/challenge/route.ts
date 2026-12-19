@@ -1,3 +1,4 @@
+import { requireUser } from "@/lib/auth/current-user";
 import { generateStructuredJson, toErrorResponse } from "@/lib/gemini";
 import { parseValidatedBody } from "@/lib/http";
 import {
@@ -6,31 +7,37 @@ import {
   CHALLENGE_SYSTEM_PROMPT,
   challengeOutputZodSchema,
 } from "@/lib/prompts";
-import type { SourceItem } from "@/lib/types";
+import { getReviewState, replaceInsight } from "@/lib/repo/reviews";
 import { challengeRequestSchema } from "@/lib/validation";
 
-// Gemini calls on large inputs can take over a minute.
-export const maxDuration = 300;
-
 export async function POST(request: Request) {
+  const auth = await requireUser();
+  if (!auth.ok) return auth.response;
+
   const parsed = await parseValidatedBody(request, challengeRequestSchema);
-  if (!parsed.ok) {
-    return parsed.response;
-  }
+  if (!parsed.ok) return parsed.response;
 
   try {
-    const sources: SourceItem[] = parsed.data.sources.map((s) => ({
-      ...s,
-      kind: s.kind ?? "paste",
-      sizeBytes: s.sizeBytes ?? s.content.length,
-      addedAt: s.addedAt ?? new Date().toISOString(),
-    }));
+    const reviewState = await getReviewState(
+      auth.user.id,
+      parsed.data.reviewId,
+    );
+    if (!reviewState) {
+      return Response.json({ error: "Review not found." }, { status: 404 });
+    }
+
+    const targetInsight = reviewState.insights.find(
+      (ins) => ins.id === parsed.data.insightId,
+    );
+    if (!targetInsight) {
+      return Response.json({ error: "Insight not found." }, { status: 404 });
+    }
 
     const result = await generateStructuredJson({
       systemInstruction: CHALLENGE_SYSTEM_PROMPT,
       prompt: buildChallengePrompt(
-        sources,
-        parsed.data.insight,
+        reviewState.sources,
+        targetInsight,
         parsed.data.objection,
       ),
       responseSchema: CHALLENGE_RESPONSE_SCHEMA,
@@ -38,13 +45,18 @@ export async function POST(request: Request) {
       temperature: 0.25,
     });
 
+    const updatedInsight = {
+      ...result.insight,
+      id: targetInsight.id,
+      isPrivate: targetInsight.isPrivate,
+    };
+
+    await replaceInsight(auth.user.id, parsed.data.reviewId, updatedInsight);
+
     return Response.json({
-      ...result,
-      insight: {
-        ...result.insight,
-        id: parsed.data.insight.id,
-        isPrivate: parsed.data.insight.isPrivate,
-      },
+      resolution: result.resolution,
+      rationale: result.rationale,
+      insight: updatedInsight,
     });
   } catch (error) {
     return toErrorResponse(error);

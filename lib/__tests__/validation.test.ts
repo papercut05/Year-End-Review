@@ -2,13 +2,15 @@ import { describe, expect, it } from "vitest";
 import {
   analyzeRequestSchema,
   chatRequestSchema,
+  createReviewSchema,
   formatZodError,
   MAX_FILE_SIZE_BYTES,
   MAX_QUESTION_CHARS,
-  MAX_SOURCE_CHARS,
-  planRequestSchema,
+  saveSourcesSchema,
   validateFileUpload,
 } from "@/lib/validation";
+
+const VALID_UUID = "11111111-1111-4111-8111-111111111111";
 
 describe("validateFileUpload", () => {
   it("accepts allowed file extensions within size limit", () => {
@@ -42,42 +44,46 @@ describe("validateFileUpload", () => {
 });
 
 describe("request Zod schemas", () => {
-  it("rejects empty sources array on analyzeRequestSchema", () => {
-    const result = analyzeRequestSchema.safeParse({ sources: [] });
-    expect(result.success).toBe(false);
-    if (!result.success) {
-      expect(formatZodError(result.error)).toContain("at least one source");
-    }
-  });
-
-  it("rejects source content exceeding MAX_SOURCE_CHARS", () => {
-    const result = analyzeRequestSchema.safeParse({
+  it("rejects source content exceeding 200 KB on saveSourcesSchema", () => {
+    const result = saveSourcesSchema.safeParse({
       sources: [
         {
           id: "s1",
-          name: "Too Long",
-          content: "a".repeat(MAX_SOURCE_CHARS + 1),
+          name: "Too Big",
+          content: "a".repeat(MAX_FILE_SIZE_BYTES + 1),
           isPrivate: false,
         },
       ],
     });
     expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(formatZodError(result.error)).toContain("200 KB");
+    }
+  });
+
+  it("requires a valid UUID reviewId on analyzeRequestSchema", () => {
+    expect(analyzeRequestSchema.safeParse({ reviewId: "not-a-uuid" }).success).toBe(
+      false,
+    );
+    expect(analyzeRequestSchema.safeParse({ reviewId: VALID_UUID }).success).toBe(
+      true,
+    );
   });
 
   it("rejects overly long chat questions", () => {
     const result = chatRequestSchema.safeParse({
-      sources: [
-        { id: "s1", name: "Notes", content: "Some text", isPrivate: false },
-      ],
-      insights: [],
-      history: [],
+      reviewId: VALID_UUID,
       question: "q".repeat(MAX_QUESTION_CHARS + 1),
     });
     expect(result.success).toBe(false);
   });
 
-  it("requires at least one insight for planRequestSchema", () => {
-    const result = planRequestSchema.safeParse({ insights: [] });
-    expect(result.success).toBe(false);
+  it("validates review title and year on createReviewSchema", () => {
+    expect(
+      createReviewSchema.safeParse({ title: "", year: 2026 }).success,
+    ).toBe(false);
+    expect(
+      createReviewSchema.safeParse({ title: "My 2026", year: 2026 }).success,
+    ).toBe(true);
   });
 });

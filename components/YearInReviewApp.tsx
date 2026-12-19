@@ -4,6 +4,7 @@ import { useReviewState } from "@/lib/state/useReviewState";
 import { ChatSection } from "./ChatSection";
 import { InsightsSection } from "./InsightsSection";
 import { PlanSection } from "./PlanSection";
+import { ReviewsBar } from "./ReviewsBar";
 import { ErrorBanner, NoticeBanner } from "./StatusBanner";
 import { StorySection } from "./StorySection";
 import { UploadSection } from "./UploadSection";
@@ -35,7 +36,7 @@ export function YearInReviewApp() {
               Year-in-Review Analyst
             </h1>
             <p className="text-xs text-stone-600">
-              Evidence-first reflection · Browser-only storage
+              Evidence-first reflection · Account-synced workspace
             </p>
           </div>
 
@@ -55,7 +56,7 @@ export function YearInReviewApp() {
                 onClick={review.resetAll}
                 className="ml-2 rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-100"
               >
-                Reset
+                Clear sources
               </button>
             )}
           </nav>
@@ -63,13 +64,20 @@ export function YearInReviewApp() {
       </header>
 
       <main className="mx-auto max-w-5xl space-y-8 px-4 py-8 sm:px-6">
-        {review.storageWarning && (
-          <ErrorBanner
-            message={review.storageWarning}
-            onDismiss={review.dismissStorageWarning}
-          />
-        )}
+        <ReviewsBar
+          reviews={review.reviews}
+          activeReviewId={review.activeReviewId}
+          isLoading={review.isLoadingReviews}
+          error={review.reviewsError}
+          onDismissError={review.dismissReviewsError}
+          onOpenReview={review.openReview}
+          onCreateReview={review.createReview}
+          onDeleteReview={review.deleteReview}
+        />
 
+        {review.storageWarning && (
+          <ErrorBanner message={review.storageWarning} onDismiss={review.dismissStorageWarning} />
+        )}
         {review.analyzeError && (
           <ErrorBanner
             message={review.analyzeError}
@@ -77,12 +85,8 @@ export function YearInReviewApp() {
             onDismiss={review.dismissAnalyzeError}
           />
         )}
-
         {review.analyzeNotice && (
-          <NoticeBanner
-            message={review.analyzeNotice}
-            onDismiss={review.dismissAnalyzeNotice}
-          />
+          <NoticeBanner message={review.analyzeNotice} onDismiss={review.dismissAnalyzeNotice} />
         )}
 
         <UploadSection
@@ -97,14 +101,12 @@ export function YearInReviewApp() {
           analyzeProgress={review.analyzeProgress}
           hasInsights={state.insights.length > 0}
         />
-
         <InsightsSection
           insights={state.insights}
           isAnalyzing={review.isAnalyzing}
           onTogglePrivate={review.toggleInsightPrivate}
           onChallenge={review.challengeInsight}
         />
-
         <ChatSection
           hasSources={state.sources.length > 0}
           messages={state.chatMessages}
@@ -113,7 +115,6 @@ export function YearInReviewApp() {
           onDismissError={review.dismissChatError}
           onSendQuestion={review.sendQuestion}
         />
-
         <PlanSection
           hasInsights={state.insights.length > 0}
           plan={state.plan}
@@ -122,7 +123,6 @@ export function YearInReviewApp() {
           onDismissError={review.dismissPlanError}
           onGeneratePlan={review.generatePlan}
         />
-
         <StorySection
           hasPublicData={hasPublicData}
           privateSourcesCount={privateSourcesCount}

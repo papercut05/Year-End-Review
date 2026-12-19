@@ -18,7 +18,17 @@ export class GeminiApiError extends Error {
   }
 }
 
-function getGeminiConfig(): { apiKey: string; model: string } {
+interface GeminiConfig {
+  apiKey: string;
+  model: string;
+  fallbackModel: string | null;
+}
+
+/** How long the primary model gets before we retry on the faster fallback model. */
+const PRIMARY_TIMEOUT_MS = 30_000;
+const FALLBACK_TIMEOUT_MS = 60_000;
+
+function getGeminiConfig(): GeminiConfig {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   if (!apiKey) {
     throw new GeminiConfigError(
@@ -27,79 +37,117 @@ function getGeminiConfig(): { apiKey: string; model: string } {
   }
 
   const model = process.env.GEMINI_MODEL?.trim() || "gemini-3.8-flash";
-  return { apiKey, model };
+  const fallback =
+    process.env.GEMINI_FALLBACK_MODEL?.trim() || "gemini-3.5-flash-lite";
+  return { apiKey, model, fallbackModel: fallback === model ? null : fallback };
 }
 
-function createClient(): { ai: GoogleGenAI; model: string } {
-  const { apiKey, model } = getGeminiConfig();
-  return {
-    ai: new GoogleGenAI({ apiKey }),
-    model,
-  };
+let cachedClient: { key: string; ai: GoogleGenAI } | null = null;
+
+/** Reuses one SDK client per API key instead of creating one per request. */
+function getClient(apiKey: string): GoogleGenAI {
+  if (!cachedClient || cachedClient.key !== apiKey) {
+    cachedClient = { key: apiKey, ai: new GoogleGenAI({ apiKey }) };
+  }
+  return cachedClient.ai;
 }
 
-export async function generateStructuredJson<T>(options: {
+interface StructuredJsonOptions<T> {
   systemInstruction: string;
   prompt: string;
   responseSchema: Schema;
   zodSchema: z.ZodType<T>;
   temperature?: number;
-}): Promise<T> {
-  const { ai, model } = createClient();
+}
 
-  try {
-    const response = await ai.models.generateContent({
-      model,
-      contents: options.prompt,
-      config: {
-        systemInstruction: options.systemInstruction,
-        responseMimeType: "application/json",
-        responseSchema: options.responseSchema,
-        temperature: options.temperature ?? 0.3,
-        // Low thinking keeps latency acceptable for interactive use.
-        thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
-      },
-    });
+async function callModel<T>(
+  ai: GoogleGenAI,
+  model: string,
+  options: StructuredJsonOptions<T>,
+  timeoutMs: number,
+): Promise<T> {
+  const response = await ai.models.generateContent({
+    model,
+    contents: options.prompt,
+    config: {
+      systemInstruction: options.systemInstruction,
+      responseMimeType: "application/json",
+      responseSchema: options.responseSchema,
+      temperature: options.temperature ?? 0.3,
+      // Low thinking keeps latency acceptable for interactive use.
+      thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+      abortSignal: AbortSignal.timeout(timeoutMs),
+    },
+  });
 
-    const rawText = response.text?.trim();
-    if (!rawText) {
-      throw new GeminiApiError(
-        "Gemini returned an empty response. Please try again.",
-        502,
-      );
-    }
-
-    let parsedJson: unknown;
-    try {
-      parsedJson = JSON.parse(rawText);
-    } catch {
-      throw new GeminiApiError(
-        "Gemini returned malformed JSON. Please try again.",
-        502,
-      );
-    }
-
-    const validated = options.zodSchema.safeParse(parsedJson);
-    if (!validated.success) {
-      throw new GeminiApiError(
-        "Gemini response did not match the expected structure. Please try again.",
-        502,
-      );
-    }
-
-    return validated.data;
-  } catch (error) {
-    if (error instanceof GeminiConfigError || error instanceof GeminiApiError) {
-      throw error;
-    }
-
-    const message =
-      error instanceof Error ? error.message : "Unexpected Gemini API error.";
-    const safeMessage = message.replace(/AIza[0-9A-Za-z_-]{20,}/g, "[REDACTED]");
+  const rawText = response.text?.trim();
+  if (!rawText) {
     throw new GeminiApiError(
-      `Failed to generate response from Gemini: ${safeMessage}`,
+      "Gemini returned an empty response. Please try again.",
       502,
     );
+  }
+
+  let parsedJson: unknown;
+  try {
+    parsedJson = JSON.parse(rawText);
+  } catch {
+    throw new GeminiApiError(
+      "Gemini returned malformed JSON. Please try again.",
+      502,
+    );
+  }
+
+  const validated = options.zodSchema.safeParse(parsedJson);
+  if (!validated.success) {
+    throw new GeminiApiError(
+      "Gemini response did not match the expected structure. Please try again.",
+      502,
+    );
+  }
+
+  return validated.data;
+}
+
+function toGeminiApiError(error: unknown): GeminiApiError {
+  if (error instanceof GeminiApiError) {
+    return error;
+  }
+  const message =
+    error instanceof Error ? error.message : "Unexpected Gemini API error.";
+  const safeMessage = message.replace(/AIza[0-9A-Za-z_-]{20,}/g, "[REDACTED]");
+  return new GeminiApiError(
+    `Failed to generate response from Gemini: ${safeMessage}`,
+    502,
+  );
+}
+
+/**
+ * Calls the primary model; if it is slow (timeout), overloaded or returns
+ * unusable output, retries once on the fallback model so the user still gets
+ * a real, schema-validated answer.
+ */
+export async function generateStructuredJson<T>(
+  options: StructuredJsonOptions<T>,
+): Promise<T> {
+  const { apiKey, model, fallbackModel } = getGeminiConfig();
+  const ai = getClient(apiKey);
+
+  try {
+    return await callModel(ai, model, options, PRIMARY_TIMEOUT_MS);
+  } catch (primaryError) {
+    if (!fallbackModel) {
+      throw toGeminiApiError(primaryError);
+    }
+    console.warn(
+      `Gemini primary model ${model} failed, retrying on ${fallbackModel}:`,
+      primaryError instanceof Error ? primaryError.message : primaryError,
+    );
+    try {
+      return await callModel(ai, fallbackModel, options, FALLBACK_TIMEOUT_MS);
+    } catch (fallbackError) {
+      throw toGeminiApiError(fallbackError);
+    }
   }
 }
 

@@ -47,7 +47,7 @@ Add `lib/auth/password.ts` (bcryptjs, cost 12) and `lib/auth/session.ts` (`jose`
 - **Acceptance:** sign up → land on `/app`; log out → `/app` redirects to `/login`; signed-out `POST /api/analyze` returns 401; a wrong password shows the generic error.
 - **Test:** `npx vitest run` (unit tests for password hashing, JWT sign/verify/expiry, and validation)
 
-### 7. [ ] Move storage to the database
+### 7. [x] Move storage to the database
 **Already done (reuse, don't rewrite):** `lib/db.ts` (`getDb()` → postgres.js `sql`), `lib/auth/current-user.ts` (`requireUser()` returns `{ok, user}` or a 401 response), schema in `db/migrations/001_init.sql` (already applied; do NOT run migrations), `proxy.ts` (already blocks signed-out requests).
 
 Build:

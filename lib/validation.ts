@@ -1,9 +1,10 @@
 import { z } from "zod";
 
 export const MAX_FILE_SIZE_BYTES = 200 * 1024; // 200 KB per file
-export const MAX_SOURCE_CHARS = 50_000; // 50k chars per source
+export const MAX_REVIEW_BYTES = 2 * 1024 * 1024; // 2 MB total per review
+export const MAX_SOURCE_CHARS = 200_000; // bounded by 200 KB byte check below
 export const MAX_SOURCES = 20;
-export const MAX_TOTAL_CHARS = 250_000; // 250k chars across all sources
+export const MAX_TOTAL_CHARS = 2_000_000; // bounded by 2 MB byte check below
 export const MAX_QUESTION_CHARS = 1_500;
 export const MAX_OBJECTION_CHARS = 1_500;
 export const MAX_CHAT_HISTORY = 60;
@@ -46,14 +47,14 @@ export const sourceSchema = z.object({
     .string()
     .trim()
     .min(1, "Source name is required")
-    .max(120, "Source name must be 120 characters or fewer"),
+    .max(160, "Source name must be 160 characters or fewer"),
   content: z
     .string()
     .trim()
     .min(1, "Source content cannot be empty")
-    .max(
-      MAX_SOURCE_CHARS,
-      `Source content must be ${MAX_SOURCE_CHARS.toLocaleString()} characters or fewer`,
+    .refine(
+      (val) => new TextEncoder().encode(val).length <= MAX_FILE_SIZE_BYTES,
+      `Source content must be ${Math.round(MAX_FILE_SIZE_BYTES / 1024)} KB or smaller.`,
     ),
   isPrivate: z.boolean(),
   kind: z.enum(["paste", "file"]).optional(),
@@ -63,14 +64,15 @@ export const sourceSchema = z.object({
 
 export const sourcesArraySchema = z
   .array(sourceSchema)
-  .min(1, "Please add at least one source before continuing.")
-  .max(MAX_SOURCES, `You can analyze up to ${MAX_SOURCES} sources at a time.`)
+  .max(MAX_SOURCES, `You can save up to ${MAX_SOURCES} sources per review.`)
   .refine(
     (sources) =>
-      sources.reduce((sum, item) => sum + item.content.length, 0) <=
-      MAX_TOTAL_CHARS,
+      sources.reduce(
+        (sum, item) => sum + new TextEncoder().encode(item.content).length,
+        0,
+      ) <= MAX_REVIEW_BYTES,
     {
-      message: `Combined source length exceeds ${MAX_TOTAL_CHARS.toLocaleString()} characters. Please trim or remove a source.`,
+      message: "Combined source size exceeds the 2 MB review limit.",
     },
   );
 
@@ -92,8 +94,31 @@ export const insightSchema = z.object({
 
 export const insightsArraySchema = z.array(insightSchema).max(30);
 
-export const analyzeRequestSchema = z.object({
+export const uuidSchema = z.string().uuid("Invalid ID format.");
+
+export const createReviewSchema = z.object({
+  title: z
+    .string()
+    .trim()
+    .min(1, "Review title is required.")
+    .max(120, "Review title must be 120 characters or fewer."),
+  year: z
+    .number()
+    .int("Year must be a whole number.")
+    .min(1900, "Year must be 1900 or later.")
+    .max(2100, "Year must be 2100 or earlier."),
+});
+
+export const saveSourcesSchema = z.object({
   sources: sourcesArraySchema,
+});
+
+export const toggleInsightPrivacySchema = z.object({
+  isPrivate: z.boolean().optional(),
+});
+
+export const analyzeRequestSchema = z.object({
+  reviewId: uuidSchema,
 });
 
 export const chatMessageSchema = z.object({
@@ -105,10 +130,7 @@ export const chatMessageSchema = z.object({
 });
 
 export const chatRequestSchema = z.object({
-  sources: sourcesArraySchema,
-  insights: insightsArraySchema,
-  history: z.array(chatMessageSchema).max(MAX_CHAT_HISTORY).default([]),
-  summary: z.string().trim().max(2_000).optional(),
+  reviewId: uuidSchema,
   question: z
     .string()
     .trim()
@@ -120,8 +142,8 @@ export const chatRequestSchema = z.object({
 });
 
 export const challengeRequestSchema = z.object({
-  sources: sourcesArraySchema,
-  insight: insightSchema,
+  reviewId: uuidSchema,
+  insightId: z.string().trim().min(1, "Insight ID is required.").max(100),
   objection: z
     .string()
     .trim()
@@ -133,14 +155,11 @@ export const challengeRequestSchema = z.object({
 });
 
 export const planRequestSchema = z.object({
-  insights: insightsArraySchema.refine((items) => items.length > 0, {
-    message: "Generate at least one insight before creating a plan.",
-  }),
+  reviewId: uuidSchema,
 });
 
 export const storyRequestSchema = z.object({
-  sources: z.array(sourceSchema).max(MAX_SOURCES),
-  insights: insightsArraySchema,
+  reviewId: uuidSchema,
   tone: z.enum(["reflective", "candid", "celebratory"]).optional(),
 });
 

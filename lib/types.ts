@@ -63,6 +63,15 @@ export interface YearPlan {
   goals: PlanGoal[];
 }
 
+export interface ReviewSummary {
+  id: string;
+  title: string;
+  year: number;
+  sourcesHash: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface StoryResult {
   title: string;
   subtitle: string;
