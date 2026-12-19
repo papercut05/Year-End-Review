@@ -91,7 +91,7 @@ Stream `/api/chat` with `generateContentStream` so the answer appears token by t
 ### 12. [ ] Tests and quality pass
 Add route tests (Gemini mocked) for all 5 API routes, including 400, 401 and 429 cases, plus a coverage report. Fix lint warnings.
 
-### 13. [ ] Accessibility pass
+### 13. [x] Accessibility pass
 Skip link, focus states, `aria-live` for loading and errors, contrast check, reduced motion.
 
 ### 14. [ ] README, demo script, pitch

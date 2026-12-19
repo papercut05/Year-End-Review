@@ -63,7 +63,11 @@ export function YearInReviewApp() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl space-y-8 px-4 py-8 sm:px-6">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="mx-auto max-w-5xl space-y-8 px-4 py-8 outline-none sm:px-6"
+      >
         <ReviewsBar
           reviews={review.reviews}
           activeReviewId={review.activeReviewId}

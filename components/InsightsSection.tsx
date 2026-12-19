@@ -89,6 +89,7 @@ export function InsightsSection({
           aria-live="polite"
           className="mt-6 grid gap-4 md:grid-cols-2"
         >
+          <span className="sr-only">Analyzing your sources...</span>
           {[1, 2, 3, 4].map((skeleton) => (
             <div
               key={skeleton}

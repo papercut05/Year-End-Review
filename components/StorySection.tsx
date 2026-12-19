@@ -118,7 +118,9 @@ export function StorySection({
         <div
           aria-live="polite"
           className="mt-6 h-56 animate-pulse rounded-2xl border border-stone-200 bg-stone-100"
-        />
+        >
+          <span className="sr-only">Writing your shareable story...</span>
+        </div>
       ) : !story ? (
         <p className="mt-6 rounded-xl border border-stone-200 bg-stone-50 p-5 text-sm text-stone-600">
           {hasPublicData
@@ -151,7 +153,7 @@ export function StorySection({
           </div>
 
           <div className="mt-6 border-t border-stone-200 pt-4">
-            <h4 className="text-xs font-semibold tracking-wide text-stone-500 uppercase">
+            <h4 className="text-xs font-semibold tracking-wide text-stone-600 uppercase">
               Key Highlights
             </h4>
             <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-stone-800">
@@ -162,7 +164,7 @@ export function StorySection({
           </div>
 
           {(story.redactedSourcesCount > 0 || story.redactedInsightsCount > 0) && (
-            <p className="mt-4 text-xs text-stone-500">
+            <p className="mt-4 text-xs text-stone-600">
               Server redacted {story.redactedSourcesCount} private{" "}
               {story.redactedSourcesCount === 1 ? "source" : "sources"} and{" "}
               {story.redactedInsightsCount} private/private-backed{" "}

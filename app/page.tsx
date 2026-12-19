@@ -51,7 +51,7 @@ async function LandingActions() {
 
 export default function LandingPage() {
   return (
-    <main className="mx-auto max-w-5xl px-6 py-16">
+    <main id="main-content" tabIndex={-1} className="mx-auto max-w-5xl px-6 py-16 outline-none">
       <p className="text-sm font-semibold uppercase tracking-wide text-amber-800">
         Year-in-Review Analyst
       </p>

@@ -38,7 +38,7 @@ export function PlanSection({
             Turn insights into realistic goals
           </h2>
           <p className="mt-1 text-sm text-stone-600">
-            Generates 3–5 concrete goals tied directly to your final insights,
+            Generates up to 5 concrete goals (fewer when evidence is thin) tied directly to your final insights,
             with quarterly milestones and a small first step.
           </p>
         </div>
@@ -68,6 +68,7 @@ export function PlanSection({
           aria-live="polite"
           className="mt-6 space-y-3"
         >
+          <span className="sr-only">Generating your year-ahead plan...</span>
           {[1, 2, 3].map((item) => (
             <div
               key={item}
@@ -122,7 +123,7 @@ export function PlanSection({
                       key={quarter}
                       className="rounded-xl border border-stone-200 bg-white p-3"
                     >
-                      <dt className="text-xs font-semibold text-stone-500">
+                      <dt className="text-xs font-semibold text-stone-600">
                         {quarter}
                       </dt>
                       <dd className="mt-1 text-xs leading-relaxed text-stone-800">

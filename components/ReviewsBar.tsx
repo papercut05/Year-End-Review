@@ -164,7 +164,9 @@ export function ReviewsBar({
       )}
 
       {isLoading ? (
-        <p className="mt-3 text-xs text-stone-500">Loading your reviews...</p>
+        <p aria-live="polite" className="mt-3 text-xs text-stone-600">
+          Loading your reviews...
+        </p>
       ) : reviews.length === 0 ? (
         <p className="mt-3 text-xs text-stone-600">
           No saved reviews yet. Click <strong>+ New review</strong> above or{" "}
@@ -197,7 +199,7 @@ export function ReviewsBar({
                     type="button"
                     aria-label={`Delete ${review.title}`}
                     onClick={() => setConfirmDeleteId(review.id)}
-                    className="rounded px-1.5 py-0.5 text-stone-500 hover:bg-rose-100 hover:text-rose-800"
+                    className="rounded px-1.5 py-0.5 text-stone-600 hover:bg-rose-100 hover:text-rose-800"
                   >
                     ×
                   </button>

@@ -188,7 +188,7 @@ export function UploadSection({
             </h3>
             <p className="mt-1 text-xs text-stone-600">
               Supported: journal notes (.md, .txt), expense/activity exports
-              (.csv), calendar exports (.ics). Stored only in your browser.
+              (.csv), calendar exports (.ics). Saved privately to your account.
             </p>
           </div>
 

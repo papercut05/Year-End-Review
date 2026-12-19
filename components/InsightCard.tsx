@@ -148,7 +148,7 @@ export function InsightCard({
         </p>
 
         <div className="mt-4 space-y-2">
-          <p className="text-xs font-semibold tracking-wide text-stone-500 uppercase">
+          <p className="text-xs font-semibold tracking-wide text-stone-600 uppercase">
             Evidence
           </p>
           <ul className="space-y-2">

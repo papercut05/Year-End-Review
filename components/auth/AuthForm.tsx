@@ -66,7 +66,7 @@ export function AuthForm({ mode, next }: { mode: Mode; next?: string }) {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-6 py-12">
+    <main id="main-content" tabIndex={-1} className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-6 py-12 outline-none">
       <Link href="/" className="mb-8 text-sm font-semibold text-amber-800 hover:underline">
         ← Year-in-Review Analyst
       </Link>
