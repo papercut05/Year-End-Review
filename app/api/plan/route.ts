@@ -8,6 +8,9 @@ import {
 } from "@/lib/prompts";
 import { planRequestSchema } from "@/lib/validation";
 
+// Gemini calls on large inputs can take over a minute.
+export const maxDuration = 300;
+
 export async function POST(request: Request) {
   const parsed = await parseValidatedBody(request, planRequestSchema);
   if (!parsed.ok) {

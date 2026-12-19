@@ -9,6 +9,9 @@ import {
 import type { SourceItem } from "@/lib/types";
 import { analyzeRequestSchema } from "@/lib/validation";
 
+// Gemini calls on large inputs can take over a minute.
+export const maxDuration = 300;
+
 export async function POST(request: Request) {
   const parsed = await parseValidatedBody(request, analyzeRequestSchema);
   if (!parsed.ok) {
