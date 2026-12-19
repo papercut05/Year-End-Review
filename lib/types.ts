@@ -79,4 +79,5 @@ export interface StoryResult {
   highlights: string[];
   redactedSourcesCount: number;
   redactedInsightsCount: number;
+  shareSlug?: string | null;
 }

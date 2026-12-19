@@ -1,3 +1,4 @@
+import { fetchJson } from "./api-client";
 import type {
   ChatMessage,
   Insight,
@@ -33,32 +34,6 @@ export const EMPTY_PERSISTED_STATE: ReviewPersistedState = {
 
 export type SaveStateResult = { ok: true } | { ok: false; error: string };
 
-async function apiJson<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, {
-    ...init,
-    headers: {
-      "Content-Type": "application/json",
-      ...(init?.headers ?? {}),
-    },
-  });
-
-  const data = (await response.json().catch(() => null)) as
-    | (T & { error?: string })
-    | null;
-
-  if (!response.ok) {
-    throw new Error(
-      data?.error || `Request failed with status ${response.status}.`,
-    );
-  }
-
-  if (!data) {
-    throw new Error("Received an empty response from the server.");
-  }
-
-  return data;
-}
-
 export function getLastReviewId(): string | null {
   if (typeof window === "undefined") return null;
   try {
@@ -82,7 +57,7 @@ export function setLastReviewId(reviewId: string | null): void {
 }
 
 export async function listReviews(): Promise<ReviewSummary[]> {
-  const data = await apiJson<{ reviews: ReviewSummary[] }>("/api/reviews", {
+  const data = await fetchJson<{ reviews: ReviewSummary[] }>("/api/reviews", {
     method: "GET",
   });
   return data.reviews;
@@ -92,7 +67,7 @@ export async function createReview(input: {
   title: string;
   year: number;
 }): Promise<ReviewSummary> {
-  const data = await apiJson<{ review: ReviewSummary }>("/api/reviews", {
+  const data = await fetchJson<{ review: ReviewSummary }>("/api/reviews", {
     method: "POST",
     body: JSON.stringify(input),
   });
@@ -100,7 +75,7 @@ export async function createReview(input: {
 }
 
 export async function deleteReview(reviewId: string): Promise<void> {
-  await apiJson<{ ok: boolean }>(
+  await fetchJson<{ ok: boolean }>(
     `/api/reviews/${encodeURIComponent(reviewId)}`,
     { method: "DELETE" },
   );
@@ -114,7 +89,7 @@ export async function loadState(
     return EMPTY_PERSISTED_STATE;
   }
 
-  const data = await apiJson<{ state: ReviewPersistedState }>(
+  const data = await fetchJson<{ state: ReviewPersistedState }>(
     `/api/reviews/${encodeURIComponent(targetId)}`,
     { method: "GET" },
   );
@@ -131,7 +106,7 @@ export async function saveState(
   }
 
   try {
-    await apiJson<{ ok: boolean }>(
+    await fetchJson<{ ok: boolean }>(
       `/api/reviews/${encodeURIComponent(targetId)}/sources`,
       {
         method: "PUT",
@@ -155,7 +130,7 @@ export async function toggleInsightPrivacyInStore(
   insightId: string,
   isPrivate?: boolean,
 ): Promise<Insight> {
-  const data = await apiJson<{ insight: Insight }>(
+  const data = await fetchJson<{ insight: Insight }>(
     `/api/reviews/${encodeURIComponent(reviewId)}/insights/${encodeURIComponent(insightId)}`,
     {
       method: "PATCH",
@@ -169,4 +144,20 @@ export async function clearState(reviewId?: string | null): Promise<void> {
   const targetId = reviewId ?? getLastReviewId();
   if (!targetId) return;
   await saveState({ ...EMPTY_PERSISTED_STATE, sources: [] }, targetId);
+}
+
+export async function publishStoryInStore(
+  reviewId: string,
+): Promise<{ slug: string; url: string }> {
+  return fetchJson<{ slug: string; url: string }>(
+    `/api/reviews/${encodeURIComponent(reviewId)}/share`,
+    { method: "POST" },
+  );
+}
+
+export async function unpublishStoryInStore(reviewId: string): Promise<void> {
+  await fetchJson<{ ok: boolean }>(
+    `/api/reviews/${encodeURIComponent(reviewId)}/share`,
+    { method: "DELETE" },
+  );
 }

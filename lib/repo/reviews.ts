@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import type { Sql } from "postgres";
 import { getDb } from "@/lib/db";
 import type { ReviewPersistedState } from "@/lib/store";
@@ -10,6 +11,7 @@ import type {
   StoryResult,
   YearPlan,
 } from "@/lib/types";
+import { isValidShareSlug } from "@/lib/validation";
 
 type DbSourceKind = "paste" | "txt" | "md" | "csv" | "ics";
 
@@ -67,6 +69,7 @@ function encodeStoryBody(story: StoryResult): string {
 function decodeStoryBody(
   title: string,
   rawBody: string,
+  shareSlug?: string | null,
 ): StoryResult {
   if (rawBody.startsWith("{")) {
     try {
@@ -79,6 +82,7 @@ function decodeStoryBody(
           highlights: Array.isArray(parsed.highlights) ? parsed.highlights : [],
           redactedSourcesCount: parsed.redactedSourcesCount ?? 0,
           redactedInsightsCount: parsed.redactedInsightsCount ?? 0,
+          shareSlug: shareSlug ?? null,
         };
       }
     } catch {
@@ -92,6 +96,7 @@ function decodeStoryBody(
     highlights: [],
     redactedSourcesCount: 0,
     redactedInsightsCount: 0,
+    shareSlug: shareSlug ?? null,
   };
 }
 
@@ -204,7 +209,7 @@ export async function getReviewState(
         limit 1
       `,
       db`
-        select st.title, st.body
+        select st.title, st.body, st.share_slug
         from stories st
         join reviews r on r.id = st.review_id
         where st.review_id = ${reviewId} and r.user_id = ${userId}
@@ -263,7 +268,13 @@ export async function getReviewState(
 
   const story: StoryResult | null =
     storyRows.length > 0
-      ? decodeStoryBody(String(storyRows[0].title), String(storyRows[0].body))
+      ? decodeStoryBody(
+          String(storyRows[0].title),
+          String(storyRows[0].body),
+          typeof storyRows[0].share_slug === "string"
+            ? storyRows[0].share_slug
+            : null,
+        )
       : null;
 
   return {
@@ -531,4 +542,99 @@ export async function deleteReview(
     returning id
   `;
   return rows.length > 0;
+}
+
+export async function publishStory(
+  userId: string,
+  reviewId: string,
+  db: Sql = getDb(),
+): Promise<string | null> {
+  const latestRows = await db`
+    select st.id
+    from stories st
+    join reviews r on r.id = st.review_id
+    where st.review_id = ${reviewId} and r.user_id = ${userId}
+    order by st.created_at desc
+    limit 1
+  `;
+
+  if (latestRows.length === 0) {
+    return null;
+  }
+
+  const storyId = String(latestRows[0].id);
+  const slug = crypto.randomBytes(16).toString("base64url");
+
+  const updated = await db`
+    update stories st
+    set share_slug = ${slug}
+    from reviews r
+    where st.id = ${storyId}
+      and st.review_id = r.id
+      and r.user_id = ${userId}
+    returning st.share_slug
+  `;
+
+  return updated.length > 0 ? String(updated[0].share_slug) : null;
+}
+
+export async function unpublishStory(
+  userId: string,
+  reviewId: string,
+  db: Sql = getDb(),
+): Promise<boolean> {
+  const owned = await verifyReviewOwner(db, userId, reviewId);
+  if (!owned) return false;
+
+  await db`
+    update stories st
+    set share_slug = null
+    from reviews r
+    where st.review_id = ${reviewId}
+      and st.review_id = r.id
+      and r.user_id = ${userId}
+  `;
+  return true;
+}
+
+export interface PublishedStoryView {
+  title: string;
+  subtitle: string;
+  body: string;
+  highlights: string[];
+  createdAt: string;
+}
+
+export async function getPublishedStory(
+  slug: string,
+  db: Sql = getDb(),
+): Promise<PublishedStoryView | null> {
+  if (!isValidShareSlug(slug)) {
+    return null;
+  }
+
+  const rows = await db`
+    select title, body, created_at
+    from stories
+    where share_slug = ${slug}
+    limit 1
+  `;
+
+  if (rows.length === 0) {
+    return null;
+  }
+
+  const decoded = decodeStoryBody(
+    String(rows[0].title),
+    String(rows[0].body),
+    slug,
+  );
+
+  return {
+    title: decoded.title,
+    subtitle: decoded.subtitle,
+    body: decoded.narrative,
+    highlights: decoded.highlights,
+    createdAt: new Date(String(rows[0].created_at)).toISOString(),
+  };
 }

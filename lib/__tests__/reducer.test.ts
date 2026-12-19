@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { reviewReducer } from "@/lib/state/useReviewState";
+import { reviewReducer } from "@/lib/state/reviewReducer";
 import { EMPTY_PERSISTED_STATE } from "@/lib/store";
 import type { Insight, SourceItem } from "@/lib/types";
 

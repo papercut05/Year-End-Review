@@ -19,7 +19,7 @@ A GenAI assistant that turns a person's or team's year (journal notes, calendar 
 | Ask anything ("which months drained me most?") | `/api/chat` answers only from the user's sources and current insights, with citations. Suggested questions help first-time users. |
 | Challenge or reshape the conclusions | "Challenge this" on any insight: the user's objection is re-checked against the evidence, and the insight is **revised or defended**, with confidence updated. |
 | Realistic plan for the year ahead | `/api/plan`: 3–5 goals, each **linked to the insight** that motivates it, with quarterly milestones and a small first step. |
-| Shareable story without private items | `/api/story` with a choice of tone. Private sources and insights are **removed on the server before the Gemini call** (see *Privacy*), not just hidden by a prompt instruction. |
+| Shareable story without private items | `/api/story` with a choice of tone. Private sources and insights are **removed on the server before the Gemini call** (see *Privacy*), not just hidden by a prompt instruction. **"Create share link"** publishes it at a public, read-only `/s/<random-id>` page (128-bit random id; only the story text is exposed); "Stop sharing" revokes it instantly. |
 
 ## Architecture
 
@@ -125,4 +125,5 @@ Database: run `db/migrations/*.sql` in order in the Supabase SQL editor.
 ## Known limitations
 
 - No password reset or email verification yet. These are the next steps for a production launch.
+- Sessions are stateless JWTs, so a deleted account's session stays valid until it expires (7 days); a server-side session table would allow instant revocation.
 - Analysis of a full year of data takes about 20–30 seconds, because the model reads all evidence in one pass. Streaming results is the planned next improvement.

@@ -133,9 +133,12 @@ export function YearInReviewApp() {
           privateInsightsCount={privateInsightsCount}
           story={state.story}
           isGenerating={review.isGeneratingStory}
+          isSharing={review.isSharingStory}
           error={review.storyError}
           onDismissError={review.dismissStoryError}
           onGenerateStory={review.generateStory}
+          onPublishStory={review.publishStory}
+          onUnpublishStory={review.unpublishStory}
         />
       </main>
     </div>

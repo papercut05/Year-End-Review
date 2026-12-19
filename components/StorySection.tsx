@@ -12,9 +12,12 @@ interface StorySectionProps {
   privateInsightsCount: number;
   story: StoryResult | null;
   isGenerating: boolean;
+  isSharing: boolean;
   error: string | null;
   onDismissError: () => void;
   onGenerateStory: (tone: StoryTone) => void;
+  onPublishStory: () => Promise<string | null>;
+  onUnpublishStory: () => Promise<void>;
 }
 
 export function StorySection({
@@ -23,12 +26,17 @@ export function StorySection({
   privateInsightsCount,
   story,
   isGenerating,
+  isSharing,
   error,
   onDismissError,
   onGenerateStory,
+  onPublishStory,
+  onUnpublishStory,
 }: StorySectionProps) {
   const [tone, setTone] = useState<StoryTone>("reflective");
   const [copied, setCopied] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
+  const [shareStatus, setShareStatus] = useState<string>("");
 
   async function handleCopy() {
     if (!story) return;
@@ -45,6 +53,31 @@ export function StorySection({
     await navigator.clipboard.writeText(text);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
+  }
+
+  async function handleCreateShareLink() {
+    setShareStatus("Creating public share link...");
+    const slug = await onPublishStory();
+    if (slug) {
+      setShareStatus("Share link is live. Anyone with the link can read this story.");
+    } else {
+      setShareStatus("");
+    }
+  }
+
+  async function handleCopyShareLink() {
+    if (!story?.shareSlug) return;
+    const shareUrl = `${window.location.origin}/s/${story.shareSlug}`;
+    await navigator.clipboard.writeText(shareUrl);
+    setCopiedLink(true);
+    setShareStatus("Share link copied to clipboard.");
+    setTimeout(() => setCopiedLink(false), 2000);
+  }
+
+  async function handleStopSharing() {
+    setShareStatus("Removing public share link...");
+    await onUnpublishStory();
+    setShareStatus("Share link disabled. The link now returns 404.");
   }
 
   return (
@@ -172,6 +205,57 @@ export function StorySection({
               sending to Gemini.
             </p>
           )}
+
+          <div className="mt-6 border-t border-stone-200 pt-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="text-xs text-stone-600">
+                This story was already privacy-filtered when it was generated.
+              </p>
+
+              <div className="flex flex-wrap items-center gap-2">
+                {!story.shareSlug ? (
+                  <button
+                    type="button"
+                    disabled={isSharing}
+                    onClick={() => void handleCreateShareLink()}
+                    className="rounded-xl bg-amber-700 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-amber-800 disabled:bg-stone-300"
+                  >
+                    {isSharing ? "Publishing..." : "Create share link"}
+                  </button>
+                ) : (
+                  <>
+                    <a
+                      href={`/s/${story.shareSlug}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="rounded-lg border border-stone-300 bg-white px-3 py-1.5 font-mono text-xs text-stone-800 hover:bg-stone-100"
+                    >
+                      /s/{story.shareSlug}
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => void handleCopyShareLink()}
+                      className="rounded-xl border border-stone-300 bg-white px-3 py-1.5 text-xs font-semibold text-stone-900 hover:bg-stone-100"
+                    >
+                      {copiedLink ? "Link copied!" : "Copy link"}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={isSharing}
+                      onClick={() => void handleStopSharing()}
+                      className="rounded-xl border border-rose-300 bg-white px-3 py-1.5 text-xs font-semibold text-rose-800 hover:bg-rose-50 disabled:opacity-50"
+                    >
+                      {isSharing ? "Stopping..." : "Stop sharing"}
+                    </button>
+                  </>
+                )}
+              </div>
+            </div>
+
+            <p aria-live="polite" className="mt-2 text-xs text-stone-600">
+              {shareStatus}
+            </p>
+          </div>
         </article>
       )}
     </section>

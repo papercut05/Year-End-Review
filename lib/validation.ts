@@ -96,6 +96,12 @@ export const insightsArraySchema = z.array(insightSchema).max(30);
 
 export const uuidSchema = z.string().uuid("Invalid ID format.");
 
+export const SHARE_SLUG_REGEX = /^[A-Za-z0-9_-]{22}$/;
+
+export function isValidShareSlug(slug: string): boolean {
+  return SHARE_SLUG_REGEX.test(slug);
+}
+
 export const createReviewSchema = z.object({
   title: z
     .string()
